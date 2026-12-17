@@ -44,8 +44,10 @@ export class OnTheFlyCompletionService {
             const deletedText = event.getDeletedText();
 
             // A trigger character is not part of an identifier: it ends the session, and opens a new one after it
+            // Only typing counts: an intent, a quick fix or a paste can insert a single character too.
             const validInsert = text.length === 0
-                || (text.length === 1 && (triggerHandler.isIdentifier(text) || triggerHandler.isTriggerCharacter(text)));
+                ? deletedText.length > 0 // replacing a range with nothing also fires an empty insertion
+                : (editor.isUserTyping() && text.length === 1 && (triggerHandler.isIdentifier(text) || triggerHandler.isTriggerCharacter(text)));
             // A deletion never opens a session, it can only keep one alive
             const validDelete = deletedText.length === 0 || (manager.hasAutocompleteSession() && deletedText.length === 1);
 

@@ -67,6 +67,8 @@ export class Editor {
     private renderingProcess: any;
     private perfCheckRunning: boolean = false;
 
+    private userTyping: boolean = false;
+
     constructor(documentView: DocumentView) {
         this.id = Editor.ID_COUNTER++;
 
@@ -446,8 +448,21 @@ export class Editor {
     onType(event: InputEvent) {
         ModifierKeyHolder.getInstance().clear();
         if (event.data) {
-            this.type(event.data);
+            this.userTyping = true;
+            try {
+                this.type(event.data);
+            } finally {
+                this.userTyping = false;
+            }
         }
+    }
+
+    /**
+     * Whether the document is being modified by the user typing text on the keyboard, as opposed to an intent, a
+     * quick fix, a paste, a reformat...
+     */
+    isUserTyping(): boolean {
+        return this.userTyping;
     }
 
     /**
