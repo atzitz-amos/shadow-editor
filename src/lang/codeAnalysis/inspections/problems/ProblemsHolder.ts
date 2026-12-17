@@ -36,4 +36,8 @@ export class ProblemsHolder {
     clear() {
         this.problems = [];
     }
+
+    getProblemsAt(offset: Offset) {
+        return this.problems.filter(problem => problem.getRange().contains(offset));
+    }
 }

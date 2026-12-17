@@ -3,7 +3,7 @@ import {EditorInlinePopup} from "../EditorInlinePopup";
 import {Editor} from "../../../Editor";
 import {CloseOn} from "../../../../core/ui/api/Closeable";
 import {IdeSearchableList} from "../../../../core/ui/lib/lists/IdeSearchableList";
-import {Describable} from "../../../../core/ui/api/Describable";
+import {ContextActionBase} from "./provider/ContextActionBase";
 
 /**
  *
@@ -11,14 +11,14 @@ import {Describable} from "../../../../core/ui/api/Describable";
  * @date 9/19/2026
  * @since 1.0.0
  */
-export class ContextActionsPopup<T extends Describable> extends EditorInlinePopup {
-    private actionChosenCallback: ((selected: T | null) => void) | null = null;
+export class ContextActionsPopup extends EditorInlinePopup {
+    private actionChosenCallback: ((selected: ContextActionBase | null) => void) | null = null;
 
-    public constructor(editor: Editor, private elements: T[], private readonly focusList: boolean = true) {
+    public constructor(editor: Editor, private elements: ContextActionBase[], private readonly focusList: boolean = true) {
         super(editor, "context-actions-popup", CloseOn.DEFAULT)
     }
 
-    public setOnActionChosen(callback: (selected: T | null) => void): void {
+    public setOnActionChosen(callback: (selected: ContextActionBase | null) => void): void {
         this.actionChosenCallback = callback;
     }
 
@@ -31,9 +31,10 @@ export class ContextActionsPopup<T extends Describable> extends EditorInlinePopu
         // </div>`);
 
         const searchableList = new IdeSearchableList(this.getUnderlyingElement(), this.elements);
+        searchableList.setSortFunction((a, b) => a.getDisplayPriority() - b.getDisplayPriority());
         searchableList.setFocusOnClick(this.focusList);
         searchableList.setOnValueConfirmed(element => {
-            if (this.actionChosenCallback) this.actionChosenCallback(element as T)
+            if (this.actionChosenCallback) this.actionChosenCallback(element as ContextActionBase)
         });
 
         this.addChild(searchableList);
@@ -45,13 +46,13 @@ export class ContextActionsPopup<T extends Describable> extends EditorInlinePopu
     /**
      * Replaces the listed elements in place, keeping the selected one if it is still listed.
      */
-    public setElements(elements: T[]): void {
+    public setElements(elements: ContextActionBase[]): void {
         this.elements = elements;
         this.getList()?.setElements(elements);
     }
 
-    public getList(): IdeSearchableList<T> | null {
-        return this.getChildren().find(child => child instanceof IdeSearchableList) as IdeSearchableList<T> | null;
+    public getList(): IdeSearchableList<ContextActionBase> | null {
+        return this.getChildren().find(child => child instanceof IdeSearchableList) as IdeSearchableList<ContextActionBase> | null;
     }
 
     clone(): UIComponent {

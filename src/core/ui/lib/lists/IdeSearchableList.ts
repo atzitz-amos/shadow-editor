@@ -21,6 +21,10 @@ export class IdeSearchableList<T extends Describable> extends IdeList<T, IdeIcon
         return elements.toSorted((a, b) => a.getDescription().localeCompare(b.getDescription()));
     }
 
+    setSortFunction(sortFunction: (a: T, b: T) => number): void {
+        this.setElements(this.getElements().sort(sortFunction));
+    }
+
     setElements(elements: T[]): void {
         super.setElements(IdeSearchableList.sorted(elements));
     }

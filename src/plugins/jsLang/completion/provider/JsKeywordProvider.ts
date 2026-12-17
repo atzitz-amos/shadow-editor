@@ -14,7 +14,7 @@ import {SimpleMultilineCodeCompletion} from "../../../../lang/codeCompletion/ite
 import {JsIfStatement} from "../../lang/syntax/statements/JsIfStatement";
 import {JsSynUtils} from "../../lang/syntax/utils/JsSynUtils";
 import {JsFunction} from "../../lang/syntax/api/JsFunction";
-import {FaIcon} from "../../../../core/ui/icons/FaIcon";
+import {JsTryCatchStatement} from "../../lang/syntax/statements/JsTryCatchStatement";
 
 /**
  *
@@ -42,9 +42,14 @@ export default class JsKeywordProvider extends CodeCompletionProvider {
             completions = completions.concat(this.completeStatementStart(node, placeholder, text));
             completions = completions.concat(this.completeExpression(node, placeholder, text));
 
-            if (parent?.previousSibling() instanceof JsIfStatement) {
+            const previousSibling = parent?.previousSibling();
+            if (previousSibling instanceof JsIfStatement && previousSibling.getElseClause() === null) {
                 completions.push(new SimplePostfixCodeCompletion("else if", " ($CARET)").specificity(1));
                 completions.push(new SimpleMultilineCodeCompletion("else", " {\n$INDENT$CARET\n}").specificity(1));
+            } else if (previousSibling instanceof JsTryCatchStatement) {
+                if (!previousSibling.getCatchClause()) completions.push(new SimplePostfixCodeCompletion("catch", " ($CARET)").specificity(1));
+                if (!previousSibling.getFinallyClause()) completions.push(new SimpleMultilineCodeCompletion("finally", " {\n$INDENT$CARET\n}").specificity(1));
+
             }
         } else if (this.isExpressionPosition(node, parent))
             completions = this.completeExpression(node, placeholder, text);

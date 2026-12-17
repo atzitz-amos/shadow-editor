@@ -49,6 +49,12 @@ import {JsObjectLiteralPropertyShorthand} from "../syntax/literal/JsObjectLitera
 import {JsExprStatement} from "../syntax/statements/JsExprStatement";
 import {JsClassBody} from "../syntax/objects/JsClassBody";
 import {JsArgumentList} from "../syntax/expr/JsArgumentList";
+import {
+    JsCatchClause,
+    JsFinallyClause,
+    JsTryCatchStatement,
+    JsTryClause
+} from "../syntax/statements/JsTryCatchStatement";
 
 export class JsGrammar {
     public static readonly CodeBlock = ASTGrammar.createCodeBlock("CodeBlock", JsCodeBlock.builder());
@@ -64,10 +70,10 @@ export class JsGrammar {
     public static readonly SwitchStatement = ASTGrammar.create("SwitchStatement", JsSwitchStatement.builder());
     public static readonly SwitchCaseClause = ASTGrammar.create("SwitchCaseClause", JsSwitchCase.builder());
     public static readonly SwitchDefaultClause = ASTGrammar.create("SwitchDefaultClause", JsSwitchCase.builder());
-    public static readonly TryCatchStatement = ASTGrammar.create("TryCatchStatement");
-    public static readonly TryClause = ASTGrammar.create("TryClause");
-    public static readonly CatchClause = ASTGrammar.create("CatchClause");
-    public static readonly FinallyClause = ASTGrammar.create("FinallyClause");
+    public static readonly TryCatchStatement = ASTGrammar.create("TryCatchStatement", JsTryCatchStatement.builder());
+    public static readonly TryClause = ASTGrammar.create("TryClause", JsTryClause.builder());
+    public static readonly CatchClause = ASTGrammar.create("CatchClause", JsCatchClause.builder());
+    public static readonly FinallyClause = ASTGrammar.create("FinallyClause", JsFinallyClause.builder());
 
     public static readonly ReturnStatement = ASTGrammar.create("ReturnStatement", JsReturnStatement.builder());
     public static readonly BreakStatement = ASTGrammar.create("BreakStatement", JsBreakStatement.builder());

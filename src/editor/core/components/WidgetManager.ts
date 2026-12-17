@@ -133,4 +133,11 @@ export class WidgetManager {
         }
         this.overlays = newOverlays;
     }
+
+    clearGutterComponents() {
+        for (let component of this.gutterComponents) {
+            component.onDestroy(this.editor);
+        }
+        this.gutterComponents = [];
+    }
 }

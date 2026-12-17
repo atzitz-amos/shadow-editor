@@ -5,6 +5,7 @@ const EXT_POINT = Symbol.for("editor.extensionPoint");
 type KnownExtensionPoint =
     | "lang"
     | "lang/definitions"
+    | "contextActions"
     | "intents"
     | "annotators"
     | "inspections"

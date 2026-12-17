@@ -6,9 +6,11 @@ import {SynNodeVisitor} from "../../../lang/syntax/visitors/SynNodeVisitor";
 import {JsSynVisitor} from "../lang/syntax/visitors/JsSynVisitor";
 import {JsEmptyStatement} from "../lang/syntax/statements/JsEmptyStatement";
 import {QuickFix} from "../../../lang/codeAnalysis/inspections/quickfix/QuickFix";
-import {SynModificationTree} from "../../../lang/syntax/writer/template/SynModificationTree";
 import {InspectionBase} from "../../../lang/codeAnalysis/inspections/Inspection";
 import {JsCodeBlock} from "../lang/syntax/JsCodeBlock";
+import {Caret} from "../../../editor/core/caret/Caret";
+import {SynModTree} from "../../../lang/codeGen/modification/SynModTree";
+import {SynNode} from "../../../lang/syntax/api/SynNode";
 
 /**
  *
@@ -37,16 +39,20 @@ export default class EmptyStatementInspection extends InspectionBase {
                 if (parent instanceof JsCodeBlock && parent.isImplicit() && parent.getElementChildren().length === 1) return;
 
                 holder.registerProblem(inspection, "Empty statement", element, [new class extends QuickFix {
+                    isApplicable(node: SynNode): boolean {
+                        return true;
+                    }
+
+                    applyFix(caret: Caret, node: SynNode, synModTree: SynModTree): void {
+                        synModTree.replaceNodeWithText(node, "");
+                    }
+
                     getId(): string {
                         return "javascript.quickFix.removeEmptyStatement"
                     }
 
                     getDescription(): string {
                         return "Remove empty statement";
-                    }
-
-                    applyFix(node: JsEmptyStatement, synModTree: SynModificationTree): void {
-                        synModTree.removeNode(node);
                     }
                 }]);
             }

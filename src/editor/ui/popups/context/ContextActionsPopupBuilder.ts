@@ -2,7 +2,7 @@ import {Editor} from "../../../Editor";
 import {PopupBuilder} from "../builder/PopupBuilder";
 import {EditorInlinePopup} from "../EditorInlinePopup";
 import {ContextActionsPopup} from "./ContextActionsPopup";
-import {Describable} from "../../../../core/ui/api/Describable";
+import {ContextActionBase} from "./provider/ContextActionBase";
 
 
 /**
@@ -11,14 +11,14 @@ import {Describable} from "../../../../core/ui/api/Describable";
  * @date 9/19/2026
  * @since 1.0.0
  */
-export class ContextActionPopupBuilder<T extends Describable> implements PopupBuilder {
-    private actionChosenCallback: ((selected: T | null) => void) | null = null;
+export class ContextActionsPopupBuilder implements PopupBuilder {
+    private actionChosenCallback: ((selected: ContextActionBase | null) => void) | null = null;
     private focusList: boolean = true;
 
-    constructor(private readonly elements: T[]) {
+    constructor(private readonly elements: ContextActionBase[]) {
     }
 
-    public setOnActionChosen(callback: (selected: T | null) => void): ContextActionPopupBuilder<T> {
+    public setOnActionChosen(callback: (selected: ContextActionBase | null) => void): ContextActionsPopupBuilder {
         this.actionChosenCallback = callback;
         return this;
     }
@@ -27,7 +27,7 @@ export class ContextActionPopupBuilder<T extends Describable> implements PopupBu
      * Whether the list takes the keyboard focus, which is the default. When it doesn't, the owner of the popup
      * is expected to forward the keys to {@link ContextActionsPopup.getList}.
      */
-    public setFocusList(focusList: boolean): ContextActionPopupBuilder<T> {
+    public setFocusList(focusList: boolean): ContextActionsPopupBuilder {
         this.focusList = focusList;
         return this;
     }

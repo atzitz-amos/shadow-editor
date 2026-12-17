@@ -31,7 +31,12 @@ type ExtensionModule = {
     pluginName: string,
     extPoint: string
 };
-type StylesheetEntry = { pluginName: string, url: () => Promise<string> };
+type CoreExtensionModule = {
+    extCls: Constructor<ExtensionPointSupplier>,
+    extPoint: string,
+    source: string
+};
+type StylesheetEntry ={ pluginName: string, url: () => Promise<string> };
 
 @UseLogger("PluginLoader")
 export class PluginLoader {
@@ -55,6 +60,9 @@ export class PluginLoader {
      * Async version of loadAll that supports async plugin onLoad/onEnable.
      */
     public async loadAllAsync(): Promise<void> {
+        // Built-in @Extension classes must be registered before plugin extension points are resolved
+        this.registerCoreExtensions(await this.importCoreEPLoaders());
+
         const modules = this.effectiveImport();
         const extensionPoints = this.resolveExtensionPoints();
         const stylesheets = this.resolveStylesheets();
@@ -119,6 +127,67 @@ export class PluginLoader {
         this.logger.debug("Finished scanning. Found " + (plugins.length + invalid) + " plugins (" + invalid + " invalid).");
 
         return plugins;
+    }
+
+    /**
+     * Imports every file named exactly `EPLoader.ts` under /src/app, /src/editor or /src/lang, and
+     * collects the @Extension-decorated classes they export.
+     *
+     * EPLoader files must *re-export* their classes (`export {X} from "./X"`): a plain `import {X}`
+     * whose binding is never used is stripped by the TS compiler, so the class would never load.
+     * Undecorated exports are ignored, but still get evaluated — handy to force an extension
+     * point's declaring module to load.
+     *
+     * The glob is lazy on purpose: these modules reach deep into the editor, and importing them
+     * eagerly from PluginLoader (which loads very early) risks circular-import TDZ errors.
+     */
+    private async importCoreEPLoaders(): Promise<CoreExtensionModule[]> {
+        this.logger.debug("Importing core EPLoaders...");
+
+        const loaders = import.meta.glob([
+            "/src/app/**/EPLoader.ts",
+            "/src/editor/**/EPLoader.ts",
+            "/src/lang/**/EPLoader.ts",
+        ]);
+        const paths = Object.keys(loaders);
+        const modules = await Promise.all(paths.map(path => loaders[path]() as Promise<Record<string, unknown>>));
+
+        const seen = new Set<unknown>();
+        const extensions: CoreExtensionModule[] = [];
+
+        modules.forEach((module, i) => {
+            for (const [exportName, value] of Object.entries(module)) {
+                const extPoint = getExtensionPoint(value);
+                if (!extPoint || seen.has(value)) continue;
+
+                seen.add(value);
+                extensions.push({extCls: value as Constructor<ExtensionPointSupplier>, extPoint, source: paths[i]});
+                this.logger.debug(`Found core extension: ${exportName} for extension point: ${extPoint} (via ${paths[i]})`);
+            }
+        });
+
+        this.logger.debug(`Finished importing ${paths.length} EPLoaders. Found ${extensions.length} core extensions.`);
+        return extensions;
+    }
+
+    /**
+     * Contributes core extensions as built-in (plugin-less) contributors.
+     */
+    private registerCoreExtensions(extensions: CoreExtensionModule[]): void {
+        for (const {extCls, extPoint, source} of extensions) {
+            const targets = ExtensionPoint.forName(extPoint);
+            if (!targets.length) {
+                this.logger.warn(`Skipping core extension ${extCls.name} (${source}): extension point "${extPoint}" not found. Is its declaring module loaded yet?`);
+                continue;
+            }
+
+            // One shared instance across all matching targets, like LoadedExtensionPoint does for plugins
+            const instance = new extCls();
+            const accepted = targets.filter(target => target.contributeDefault(instance)).length;
+            if (!accepted) {
+                this.logger.warn(`Core extension ${extCls.name} (${source}) was rejected by every "${extPoint}" extension point: wrong base class?`);
+            }
+        }
     }
 
     /**

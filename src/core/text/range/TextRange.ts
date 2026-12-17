@@ -23,6 +23,10 @@ export class TextRange implements Serializable {
         return new TextRange(v, v + 1);
     }
 
+    static at(v: Offset): TextRange {
+        return new TextRange(v, v);
+    }
+
     static enclosing(items: (HasRange | TextRange)[]) {
         let start = 0, end = 0;
         for (const item of items) {

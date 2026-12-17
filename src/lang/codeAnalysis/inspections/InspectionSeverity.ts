@@ -10,3 +10,17 @@ export enum InspectionSeverity {
     WARNING = "warning",
     ERROR = "error"
 }
+
+
+export function severityToNumber(severity: InspectionSeverity): number {
+    switch (severity) {
+        case InspectionSeverity.CONSIDERATION:
+            return 0;
+        case InspectionSeverity.WEAK_WARNING:
+            return 1;
+        case InspectionSeverity.WARNING:
+            return 2;
+        case InspectionSeverity.ERROR:
+            return 3;
+    }
+}

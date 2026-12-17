@@ -4,14 +4,13 @@ import {SynNode} from "../../../lang/syntax/api/SynNode";
 import {SynModTree} from "../../../lang/codeGen/modification/SynModTree";
 import {LanguageBase} from "../../../lang/LanguageBase";
 import JsLang from "../lang/JsLang";
-import {JsIfClause, JsIfStatement} from "../lang/syntax/statements/JsIfStatement";
+import {JsIfStatement} from "../lang/syntax/statements/JsIfStatement";
 import {JsExprStatement} from "../lang/syntax/statements/JsExprStatement";
 import {JsAssignmentExpr} from "../lang/syntax/expr/JsAssignmentExpr";
 import {JsCodeBlock} from "../lang/syntax/JsCodeBlock";
 import {JsIdentifier} from "../lang/syntax/literal/JsIdentifier";
 import {JsAssignmentExprTemplate} from "../lang/codeGen/template/expr/JsAssignmentExprTemplate";
-import {JsExprTemplate} from "../lang/codeGen/template/expr/JsExprTemplate";
-import {JsTernaryExprTemplate} from "../lang/codeGen/template/expr/JsTernaryExprTemplate";
+import {JsIntentUtils} from "./JsIntentUtils";
 
 /**
  *
@@ -26,7 +25,11 @@ export default class JsConvertIfStatementIntoTernaryOperatorIntent extends Inten
         const clauses = node.getClauses();
 
         const statement = JsAssignmentExprTemplate.fromString(`${name} = a`);
-        const template = this.makeTemplateRecursive(0, clauses, elseStatement)
+        const template = JsIntentUtils.makeTemplateRecursive(0,
+            clauses,
+            elseStatement.getRight(),
+            b => this.extractStatement(b)!.getRight()
+        )
 
         statement.setRight(template);
         synModTree.replaceNode(node, statement);
@@ -70,20 +73,5 @@ export default class JsConvertIfStatementIntoTernaryOperatorIntent extends Inten
         const statement = body.getStatements()[0];
         if (!(statement instanceof JsExprStatement) || !(statement.getExpr() instanceof JsAssignmentExpr)) return undefined;
         return statement.getExpr() as JsAssignmentExpr;
-    }
-
-    private makeTemplateRecursive(index: number, clauses: JsIfClause[], elseClause: JsAssignmentExpr) {
-        if (index >= clauses.length) {
-            return new JsExprTemplate(elseClause.getRight());
-        } else {
-            const clause = clauses[index];
-            const condition = new JsExprTemplate(clause.getCondition());
-            const value = new JsExprTemplate(this.extractStatement(clause.getBody())!.getRight());
-            const ternaryTemplate = JsTernaryExprTemplate.fromString(`a ? b : c`);
-            ternaryTemplate.setCondition(condition);
-            ternaryTemplate.setTrueExpr(value);
-            ternaryTemplate.setFalseExpr(this.makeTemplateRecursive(index + 1, clauses, elseClause));
-            return ternaryTemplate;
-        }
     }
 }

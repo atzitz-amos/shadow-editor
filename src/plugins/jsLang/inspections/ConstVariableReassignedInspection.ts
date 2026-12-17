@@ -7,11 +7,14 @@ import JsLang from "../lang/JsLang";
 import {JsSynVisitor} from "../lang/syntax/visitors/JsSynVisitor";
 import {JsAssignmentExpr} from "../lang/syntax/expr/JsAssignmentExpr";
 import {QuickFix} from "../../../lang/codeAnalysis/inspections/quickfix/QuickFix";
-import {SynModificationTree} from "../../../lang/syntax/writer/template/SynModificationTree";
-import {SynSymbol} from "../../../lang/syntax/impl/reference/SynSymbol";
 import {JsDeclarator} from "../lang/syntax/statements/JsDeclarator";
 import {ResolveScope} from "../../../lang/indexes/resolve/ResolveScope";
 import {SimpleResolvedReference} from "../../../lang/indexes/resolve/result/SimpleResolvedReference";
+import {Caret} from "../../../editor/core/caret/Caret";
+import {SynNode} from "../../../lang/syntax/api/SynNode";
+import {SynModTree} from "../../../lang/codeGen/modification/SynModTree";
+import {JsVariableDeclaration} from "../lang/syntax/statements/JsVariableDeclaration";
+import {JsIdentifier} from "../lang/syntax/literal/JsIdentifier";
 
 /**
  *
@@ -51,10 +54,16 @@ export default class ConstVariableReassignedInspection extends InspectionBase {
 }
 
 export class ConstVariableReassignedQuickFix extends QuickFix {
-    applyFix(element: SynSymbol, synModTree: SynModificationTree): void {
-        /*const decl = element.resolve()?.getParent();
-        if (!decl || !(decl instanceof JsVariableDeclaration)) return;
-        synModTree.replaceToken(decl, decl.getKindToken(), JsLexicalGrammar.KEYWORD, "let");*/
+    isApplicable(node: SynNode): boolean {
+        if (!(node instanceof JsIdentifier) || !node.getScope()) return false;
+        const resolved = node.getScope()!.resolve(node.getName(), ResolveScope.ALL);
+        return resolved?.length == 1 && resolved[0] instanceof SimpleResolvedReference && resolved[0].getNode() instanceof JsDeclarator && (resolved[0].getNode() as JsDeclarator).isConst();
+    }
+
+    applyFix(caret: Caret, node: JsIdentifier, synModTree: SynModTree) {
+        const decl = node.getScope()!.resolve(node.getName(), ResolveScope.ALL)[0] as SimpleResolvedReference;
+        const identifier = (decl.getNode() as JsDeclarator).getParent() as JsVariableDeclaration;
+        synModTree.replaceNodeWithText(identifier.getKindToken(), "let");
     }
 
     getId(): string {

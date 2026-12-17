@@ -17,10 +17,12 @@ export class InspectionsCodeAnalysisPass implements CodeAnalysisPass<ProblemsHol
     private readonly holder: ProblemsHolder;
 
     constructor(private readonly document: SynDocument, private readonly inspections: InspectionBase[]) {
-        this.holder = new ProblemsHolder(document);
+        this.holder = document.getProblemsHolder();
     }
 
     collectVisitors(): SynNodeVisitor[] {
+        this.holder.clear();
+
         return this.inspections
             .filter(x => x.getApplicableLanguages().includes(this.document.getLanguage()))
             .map(x => x.buildVisitor(this.holder));

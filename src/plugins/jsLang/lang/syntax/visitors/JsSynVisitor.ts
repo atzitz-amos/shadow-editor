@@ -52,6 +52,7 @@ import {JsExprStatement} from "../statements/JsExprStatement";
 import {JsClassBody} from "../objects/JsClassBody";
 import {JsFunctionParameter, JsFunctionParameterList} from "../statements/JsFunctionParameterList";
 import {JsArgumentList} from "../expr/JsArgumentList";
+import {JsCatchClause, JsFinallyClause, JsTryCatchStatement, JsTryClause} from "../statements/JsTryCatchStatement";
 
 /**
  *
@@ -214,6 +215,18 @@ export class JsSynVisitor extends SynNodeVisitor {
     }
 
     visitElseClause(element: JsElseClause) {
+    }
+
+    visitTryCatchStatement(element: JsTryCatchStatement) {
+    }
+
+    visitTryClause(element: JsTryClause) {
+    }
+
+    visitCatchClause(element: JsCatchClause) {
+    }
+
+    visitFinallyClause(element: JsFinallyClause) {
     }
 
     visitEmptyStatement(element: JsEmptyStatement) {

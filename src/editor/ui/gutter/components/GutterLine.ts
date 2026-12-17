@@ -6,7 +6,8 @@ export class GutterLine implements GutterComponent {
     name: "gutter-line";
 
     line: number;
-    element: HTMLSpanElement;
+
+    private element: HTMLSpanElement;
 
     constructor(line: number) {
         this.line = line;
@@ -24,9 +25,4 @@ export class GutterLine implements GutterComponent {
         }
         return this.element;
     }
-
-    getWidth(view: View): number {
-        return this.element.getBoundingClientRect().width;
-    }
-
 }

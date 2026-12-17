@@ -7,7 +7,7 @@ import {SynEditorTreeChangedEvent} from "../../../editor/core/lang/events/SynEdi
 import {SynDocumentManager} from "../../syntax/manager/SynDocumentManager";
 import {SynDocument} from "../../syntax/api/document/SynDocument";
 import {LanguageParserDefinition} from "../../definitions/LanguageParserDefinition";
-import {CodeAnalysisManager} from "../../syntax/manager/CodeAnalysisManager";
+import {CodeAnalysisManager} from "./CodeAnalysisManager";
 
 /**
  *

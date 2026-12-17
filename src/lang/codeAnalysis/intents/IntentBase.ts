@@ -27,4 +27,8 @@ export abstract class IntentBase implements Describable {
     abstract isApplicable(caret: Caret, node: SynNode): boolean;
 
     abstract execute(caret: Caret, node: SynNode, synModTree: SynModTree): Promise<void>;
+
+    getDisplayPriority() {
+        return 0;
+    }
 }

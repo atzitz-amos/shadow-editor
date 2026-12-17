@@ -28,3 +28,13 @@
     font-size: 0.8em;
 }
 
+.editor .gutter-icon {
+    padding-left: 5px;
+    display: flex;
+    align-items: center;
+}
+
+.editor .gutter-icon * {
+    font-size: 0.8em;
+}
+

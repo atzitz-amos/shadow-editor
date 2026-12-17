@@ -4,13 +4,22 @@ import {IntentsRegistry} from "./IntentsRegistry";
 import {Editor} from "../../../../editor/Editor";
 import {SynDocumentManager} from "../../../syntax/manager/SynDocumentManager";
 import {SynModTree} from "../../../codeGen/modification/SynModTree";
-import {Describable} from "../../../../core/ui/api/Describable";
 import {Icon} from "../../../../core/ui/icons/Icon";
 import {UndoStack} from "../../../../editor/core/undo/UndoStack";
 import {Logger} from "../../../../core/logging/Logger";
+import {Caret} from "../../../../editor/core/caret/Caret";
+import {ContextActionBase} from "../../../../editor/ui/popups/context/provider/ContextActionBase";
 
-export class ApplicableIntent implements Describable {
+export class ApplicableIntent implements ContextActionBase {
     constructor(public readonly intent: IntentBase, public readonly node: SynNode) {
+    }
+
+    async onSelected(editor: Editor): Promise<void> {
+        await IntentsAnalysis.executeIntent(editor, this);
+    }
+
+    getDisplayPriority(): number {
+        return this.intent.getDisplayPriority();
     }
 
     getIcon(): Icon | null {
@@ -37,7 +46,7 @@ export class IntentsAnalysis {
         const synMod = new SynModTree(document.getTree());
         await intent.intent.execute(editor.getPrimaryCaret(), intent.node, synMod);
 
-        UndoStack.undoableAction(editor, "applyIndent", () => {
+        UndoStack.undoableAction(editor, "applyIntent", () => {
             for (const modification of synMod.getModifications()) {
                 document.getDocument().replaceRange(modification.range, modification.text);
             }
@@ -45,9 +54,13 @@ export class IntentsAnalysis {
     }
 
     public static getApplicableIntentsAtCaret(editor: Editor) {
-        const document = SynDocumentManager.getOpenedSynDocument(editor);
         const caret = editor.getPrimaryCaret();
-        let element = document.getTree().getDeepestChildAt(caret.getOffset()) as SynNode | null;
+        return this.getApplicableIntentsAt(editor, caret, caret.getOffset());
+    }
+
+    static getApplicableIntentsAt(editor: Editor, caret: Caret, offset: Offset): ApplicableIntent[] {
+        const document = SynDocumentManager.getOpenedSynDocument(editor);
+        let element = document.getTree().getDeepestChildAt(offset) as SynNode | null;
         const result: ApplicableIntent[] = [];
         while (element) {
             for (const intent of IntentsRegistry.getForLanguage(document.getLanguage())) {

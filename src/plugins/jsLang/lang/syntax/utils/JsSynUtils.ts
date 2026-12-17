@@ -7,6 +7,7 @@ import {JsFunctionStatement} from "../statements/JsFunctionStatement";
 import {SynNode} from "../../../../../lang/syntax/api/SynNode";
 import {JsClassDeclaration} from "../objects/JsClassDeclaration";
 import {JsClassExpr} from "../objects/JsClassExpr";
+import {JsFunction} from "../api/JsFunction";
 
 /**
  *
@@ -43,7 +44,7 @@ export class JsSynUtils {
         return result;
     }
 
-    static isFunction(element: SynNode) {
+    static isFunction(element: SynNode): element is JsFunction & SynNode {
         return (element instanceof JsFunctionStatement) || (element instanceof JsFunctionExpr) || (element instanceof JsArrowFunctionExpr);
     }
 

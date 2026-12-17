@@ -9,8 +9,9 @@ import {JsSwitchStatement} from "../lang/syntax/statements/JsSwitchStatement";
 import {JsReturnStatement} from "../lang/syntax/statements/JsReturnStatement";
 import {JsBreakStatement} from "../lang/syntax/statements/JsBreakStatement";
 import {QuickFix} from "../../../lang/codeAnalysis/inspections/quickfix/QuickFix";
-import {SynModificationTree} from "../../../lang/syntax/writer/template/SynModificationTree";
-import {SynASTElement} from "../../../lang/syntax/api/tree/SynASTElement";
+import {SynNode} from "../../../lang/syntax/api/SynNode";
+import {Caret} from "../../../editor/core/caret/Caret";
+import {SynModTree} from "../../../lang/codeGen/modification/SynModTree";
 
 /**
  *
@@ -50,14 +51,19 @@ export default class SwitchCaseFallsThroughInspection extends InspectionBase {
 }
 
 class SwitchCaseFallsThroughQuickFix extends QuickFix {
+    applyFix(caret: Caret, node: SynNode, synModTree: SynModTree): void {
+        throw new Error("Method not implemented.");
+    }
+
+    isApplicable(node: SynNode): boolean {
+        return false; // TODO
+    }
+
     getId(): string {
         return "javascript.quickFix.switchCaseFallsThrough";
     }
 
     getDescription(): string {
         return "Add 'break' statement to prevent fall-through";
-    }
-
-    applyFix(element: SynASTElement, synModTree: SynModificationTree): void {
     }
 }

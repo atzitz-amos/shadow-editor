@@ -421,7 +421,7 @@ export class JsParser implements IParser {
         this.parseBlock();
 
         let parsedClause = false;
-        while (this.builder.isNext(JsLexicalGrammar.KEYWORD, "catch")) {
+        if (this.builder.isNext(JsLexicalGrammar.KEYWORD, "catch")) {
             this.parseCatchClause();
             parsedClause = true;
         }

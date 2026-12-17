@@ -13,7 +13,7 @@ import {SynDocumentImpl} from "../../../../lang/syntax/impl/document/SynDocument
 import {SynDocument} from "../../../../lang/syntax/api/document/SynDocument";
 import {ASTRecoveryBuilder} from "../../../../lang/syntax/builder/parser/optimizer/recovery/ASTRecoveryBuilder";
 import {LanguageParserDefinition} from "../../../../lang/definitions/LanguageParserDefinition";
-import {CodeAnalysisManager} from "../../../../lang/syntax/manager/CodeAnalysisManager";
+import {CodeAnalysisManager} from "../../../../lang/codeAnalysis/analysis/CodeAnalysisManager";
 import {CodeAnalysisPass} from "../../../../lang/codeAnalysis/analysis/api/CodeAnalysisPass";
 import {CodeAnalysisUtils} from "../../../../lang/codeAnalysis/analysis/CodeAnalysisUtils";
 import {

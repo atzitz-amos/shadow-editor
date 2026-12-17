@@ -13,7 +13,8 @@ export class ExtensionPoint<T> {
     }
 
     static forName(name: string): ExtensionPoint<any>[] {
-        return ExtensionPoint.registry.get(name) ?? [];
+        // Same normalization as the constructor, so "lang/definitions" and "lang.definitions" both resolve
+        return ExtensionPoint.registry.get(name.replaceAll("/", ".")) ?? [];
     }
 
     private static define(name: string, extPoint: ExtensionPoint<any>): void {
@@ -62,6 +63,16 @@ export class ExtensionPoint<T> {
                 if (inspection === cls) return plugin;
             }
         }
+    }
+
+    /**
+     * Registers a built-in (non-plugin) contribution, if this extension point accepts it.
+     * Like {@link withDefaultContributors}, it is not tied to any plugin and never withdrawn.
+     */
+    contributeDefault(instance: unknown): boolean {
+        if (!this.accepts(instance)) return false;
+        this.withDefaultContributors(instance);
+        return true;
     }
 
     withDefaultContributors(...contributors: T[]) {

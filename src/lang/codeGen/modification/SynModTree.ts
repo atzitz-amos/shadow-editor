@@ -45,6 +45,14 @@ export class SynModTree {
         this.applyModification(node.getTextRange(), text);
     }
 
+    replaceRangeWithText(range: TextRange, text: string): void {
+        this.applyModification(range, text);
+    }
+
+    replaceRangeWithTemplate(range: TextRange, template: AbstractSynTemplate): void {
+        this.applyModification(range, template.getText());
+    }
+
     replacePlaceholder(placeholder: SynPlaceholder, template: AbstractSynTemplate): void {
         this.applyModification(placeholder.getTextRange(), template.getText());
     }
