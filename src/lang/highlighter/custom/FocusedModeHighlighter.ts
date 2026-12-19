@@ -11,6 +11,8 @@ import {Fragment} from "../../../editor/core/components/fragments/Fragment";
  * @since 1.0.0
  */
 export class FocusedModeHighlighter implements ICustomHighlighter {
+    private static readonly DEFAULT_COLOR = "#4e4e4e";
+
     constructor(private readonly range: TextRange) {
     }
 
@@ -18,7 +20,7 @@ export class FocusedModeHighlighter implements ICustomHighlighter {
         return this.range.intersects(fragment.getRange());
     }
 
-    getDefaultHighlighting(fragment: Fragment): TextAttributeKey {
-        return TextAttributeKey.of(TextColor.of("#4e4e4e"))
+    getReplacedHighlighting(fragment: Fragment): TextAttributeKey {
+        return TextAttributeKey.of(TextColor.of(FocusedModeHighlighter.DEFAULT_COLOR))
     }
 }

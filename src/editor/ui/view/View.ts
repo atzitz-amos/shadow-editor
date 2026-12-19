@@ -1,4 +1,3 @@
-import {Editor} from "../../Editor";
 import {HTMLUtils} from "../../../core/utils/HTMLUtils";
 import {Scrolling, ScrollMode} from "../scrollbar/Scrolling";
 import {RenderedLineData} from "../../core/components/WidgetRenderer";
@@ -13,30 +12,26 @@ import {EditorKeyContextManager} from "../../core/keycontext/EditorKeyContextMan
 import {TextRange} from "../../../core/text/range/TextRange";
 import {CaretMovementFlags} from "../../core/caret/Caret";
 import {DocumentView} from "../../core/document/view/DocumentView";
+import {VisibleEditor} from "../../VisibleEditor";
 
 
 export class View {
-    editor: Editor;
+    private static readonly HORIZONTAL_SCROLL_MARGIN = 2;
+
+    editor: VisibleEditor;
     view: HTMLDivElement;
-
     myPainter: ViewPainter;
-
     myProperties: ViewPropertiesManager;
-
     scrolling: Scrolling;
 
-    // Data
     lines: RenderedLineData[];
-
-
     private readonly dirtyFlags = {
         isDirty: true,
         areOverlaysDirty: true,
         isResizeDirty: false
     };
 
-
-    constructor(editor: Editor) {
+    constructor(editor: VisibleEditor) {
         this.editor = editor;
         this.myPainter = new ViewPainter(this);
         this.myProperties = new ViewPropertiesManager(this);
@@ -46,10 +41,17 @@ export class View {
         });
     }
 
-    /**
-     +--------------------------+
-     |          Config          |
-     +--------------------------+    */
+    private static scrollTargetFor(from: number, to: number, first: number, count: number, margin: number): number | null {
+        const m = Math.max(0, Math.min(margin, Math.floor((count - 1) / 2)));
+        const last = first + count - 1;
+
+        const startVisible = from >= first + m && from <= last - m;
+        if (startVisible && to <= last - m) return null;
+
+        if (to - from + 1 + 2 * m > count) return startVisible ? null : Math.max(0, from - m);
+
+        return from < first + m ? Math.max(0, from - m) : Math.max(0, to - (count - 1) + m);
+    }
 
     onAttached(root: HTMLElement) {
         this.view = HTMLUtils.createElement('div.editor-view', root) as HTMLDivElement;
@@ -85,7 +87,7 @@ export class View {
         let scrollY = this.scrollIntoViewAlongY(position.row, this.scrolling.scrollYLines, this.scrolling.scrollYLines + this.getVisualLineCount() - 1);
 
         const targetX = scrollX !== null ? scrollX * this.getCharSize() : this.scrolling.scrollX;
-        const targetY = scrollY !== null ? scrollY * this.getLineHeight() : this.scrolling.scrollY;
+        const targetY = scrollY !== null ? this.scrolling.lineToScrollY(scrollY) : this.scrolling.scrollY;
 
         this.scrolling.scrollTo(targetX, targetY, mode);
     }
@@ -109,11 +111,6 @@ export class View {
             targetLine = row - (visibleLines - 1) + m; // caret too close to the bottom
         }
 
-        if (targetLine !== null) {
-            const maxLine = Math.max(0, this.editor.getLineCount() + 2 - visibleLines); // matches getMaxHeight()
-            targetLine = Math.min(Math.max(0, targetLine), maxLine);
-        }
-
         const scrollX = this.scrollIntoViewAlongX(
             logical.col,
             this.scrolling.scrollXChars,
@@ -123,20 +120,11 @@ export class View {
         if (targetLine === null && scrollX === null) return; // already within bounds
 
         const targetX = scrollX !== null ? scrollX * this.getCharSize() : this.scrolling.scrollX;
-        const targetY = targetLine !== null ? targetLine * this.getLineHeight() : this.scrolling.scrollY;
+        const targetY = targetLine !== null ? this.scrolling.lineToScrollY(targetLine) : this.scrolling.scrollY;
 
         this.scrolling.scrollTo(targetX, targetY, ScrollMode.Smooth);
     }
 
-    /**
-     * Scrolls as little as possible for the whole range to be visible, with `margin` lines above and below it. Does
-     * nothing when it already is.
-     * <p>
-     * A range taller or wider than the view cannot be shown whole: only its start has to be visible, and is brought to
-     * the top left when it is not. Along the width, a range on several lines only needs its start to be visible.
-     *
-     * @param margin lines kept between the range and the top or bottom of the view, when there is room for them
-     */
     ensureRangeVisible(range: TextRange, margin: number = 1, mode: ScrollMode = ScrollMode.Smooth) {
         const start = this.editor.offsetToLogical(range.start);
         const end = this.editor.offsetToLogical(range.end);
@@ -144,7 +132,6 @@ export class View {
         const targetLine = View.scrollTargetFor(
             start.row, end.row, this.scrolling.scrollYLines, this.getVisualLineCount(), margin);
 
-        // Same horizontal margin as when scrolling to the caret
         const endCol = start.row === end.row ? end.col : start.col;
         const targetCol = View.scrollTargetFor(
             start.col, endCol, this.scrolling.scrollXChars, this.getVisualCharCount(), View.HORIZONTAL_SCROLL_MARGIN);
@@ -152,40 +139,12 @@ export class View {
         if (targetLine === null && targetCol === null) return; // already visible
 
         const targetX = targetCol !== null ? targetCol * this.getCharSize() : this.scrolling.scrollX;
-        const targetY = targetLine !== null ? targetLine * this.getLineHeight() : this.scrolling.scrollY;
+        const targetY = targetLine !== null ? this.scrolling.lineToScrollY(targetLine) : this.scrolling.scrollY;
 
-        // Clamped to the content by scrollTo
         this.scrolling.scrollTo(targetX, targetY, mode);
     }
 
-    /** Characters kept between the caret and the left or right of the view, see {@link scrollIntoViewAlongX} */
-    private static readonly HORIZONTAL_SCROLL_MARGIN = 2;
-
-    /**
-     * Where to scroll along one axis for the units `from` to `to` (lines or characters) to be visible, with
-     * `margin` units around them.
-     *
-     * @param first the first visible unit
-     * @param count how many units are visible
-     * @returns the new first visible unit, or null when no scrolling is needed
-     */
-    private static scrollTargetFor(from: number, to: number, first: number, count: number, margin: number): number | null {
-        // A margin larger than half the viewport can't be satisfied on both sides
-        const m = Math.max(0, Math.min(margin, Math.floor((count - 1) / 2)));
-        const last = first + count - 1;
-
-        const startVisible = from >= first + m && from <= last - m;
-        if (startVisible && to <= last - m) return null;
-
-        // Too large to fit: only its start has to be visible
-        if (to - from + 1 + 2 * m > count) return startVisible ? null : Math.max(0, from - m);
-
-        return from < first + m
-            ? Math.max(0, from - m)                 // before the view: aligned at its start
-            : Math.max(0, to - (count - 1) + m);    // after the view: aligned at its end
-    }
-
-    getEditor(): Editor {
+    getEditor(): VisibleEditor {
         return this.editor;
     }
 
@@ -243,12 +202,13 @@ export class View {
     }
 
     getMaxWidth() {
-        const maxLineLength = Math.max(this.editor.getOpenedDocument().getMaxLengthLine(), this.getVisualCharCount());
+        const maxLineLength = Math.max(this.editor.getLineWindow().getMaxLineLength(), this.getVisualCharCount());
         return (maxLineLength * this.getCharSize()) - (this.myPainter.getGutter().nDigits - 1) * this.getCharSize();
     }
 
     getMaxHeight() {
-        const lineCount = Math.max(this.editor.getLineCount() + 2, this.getVisualLineCount());
+        const scrollableLines = this.editor.getLineWindow().getLineCount() + this.editor.getOverscrollLines();
+        const lineCount = Math.max(scrollableLines, this.getVisualLineCount());
         return lineCount * this.getLineHeight();
     }
 
@@ -300,10 +260,13 @@ export class View {
     }
 
     destroy() {
+        this.scrolling?.cancelAnimation();
+        this.myPainter.getScrollBar().destroy();
         this.myPainter.getGutter().destroy();
         this.myPainter.getLayers().destroy();
+        this.myProperties.destroy();
 
-        this.view.remove();
+        this.view?.remove();
     }
 
     resetBlink() {
@@ -397,8 +360,9 @@ export class View {
             return Math.max(0, position - 2);
         } else {
             let diff = scrollEnd - scrollStart;
-            if (position + 1 >= this.editor.getOpenedDocument().getMaxLengthLine()) {
-                return Math.max(0, this.editor.getOpenedDocument().getMaxLengthLine() - diff);
+            const maxLineLength = this.editor.getLineWindow().getMaxLineLength();
+            if (position + 1 >= maxLineLength) {
+                return Math.max(0, maxLineLength - diff);
             }
             return Math.max(0, position - diff);
         }
@@ -411,8 +375,9 @@ export class View {
             return Math.max(0, position - 2);
         } else {
             let diff = scrollEnd - scrollStart;
-            if (position + 1 >= this.editor.getLineCount()) {
-                return Math.max(0, this.editor.getLineCount() - diff);
+            const lastLine = this.editor.getLineWindow().getLastLine();
+            if (position >= lastLine) {
+                return Math.max(0, lastLine + 1 - diff);
             }
             return Math.max(0, position - diff);
         }

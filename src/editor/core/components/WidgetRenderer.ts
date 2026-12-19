@@ -26,7 +26,7 @@ export class WidgetRenderer {
     renderLine(line: number): RenderedLineData {
         let doc = this.manager.getDocument();
 
-        if (line >= doc.getLineCount()) {
+        if (!this.manager.getEditor().getLineWindow().contains(line)) {
             return {
                 gutter: [],
                 content: [],
@@ -61,7 +61,7 @@ export class WidgetRenderer {
                 if (customHighlighter.allowHighlighting(fragment))
                     return fragment.getFragmentStyle();
                 else
-                    return customHighlighter.getDefaultHighlighting(fragment);
+                    return customHighlighter.getReplacedHighlighting(fragment);
             },
             renderInlay: event => {
                 const inlayRecord = this.manager.getInlayManager().getInlayAt(event.pos)!;

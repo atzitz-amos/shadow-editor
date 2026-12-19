@@ -25,6 +25,7 @@ import {FormattingSoftwrap} from "../../../../lang/codeStyle/formatter/nodes/For
 import {FormattingBreak} from "../../../../lang/codeStyle/formatter/nodes/FormattingBreak";
 import {FormattingText} from "../../../../lang/codeStyle/formatter/nodes/FormattingText";
 import {DocumentModificationEvent} from "../../../../editor/core/document/events/DocumentModificationEvent";
+import {EditorImpl} from "../../../../editor/impl/EditorImpl";
 
 /**
  *
@@ -45,8 +46,9 @@ export class CodeStyleTab extends DebugToolTab {
 
     init() {
         GlobalState.getMainEventBus().subscribe(this, CaretMovedEvent.SUBSCRIBER, e => {
-            if (this.isSelected) {
-                this.update(e.getEditor());
+            const editor = e.getEditor();
+            if (this.isSelected && editor instanceof EditorImpl) {
+                this.update(editor);
             }
         });
 
@@ -142,7 +144,7 @@ export class CodeStyleTab extends DebugToolTab {
         }
         else selectionElement.parentElement!.style.display = "none";
 
-        if (language === JsLang.INSTANCE) {
+        if (language?.isKindOf(JsLang.INSTANCE)) {
             (<HTMLElement>this.element!.querySelector(".file-info .scramble-btn")).style.display = "block";
         } else {
             (<HTMLElement>this.element!.querySelector(".file-info .scramble-btn")).style.display = "none";

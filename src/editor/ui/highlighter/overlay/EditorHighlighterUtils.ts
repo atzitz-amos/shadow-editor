@@ -1,8 +1,8 @@
 import {HighlightOverlay} from "./HighlightOverlay";
 import {TextRange} from "../../../../core/text/range/TextRange";
-import {Editor} from "../../../Editor";
 import {TextAttributeKey} from "../style/TextAttributeKey";
 import {HighlightTextEffects} from "../effects/HighlightTextEffects";
+import {VisibleEditor} from "../../../VisibleEditor";
 
 /**
  *
@@ -11,9 +11,9 @@ import {HighlightTextEffects} from "../effects/HighlightTextEffects";
  * @since 1.0.0
  */
 export class EditorHighlighterUtils {
-    private static readonly overlayMap: Map<string, HighlightOverlay[]> = new Map<string, HighlightOverlay[]>();
+    private static readonly overlays: WeakMap<VisibleEditor, Map<string, HighlightOverlay[]>> = new WeakMap();
 
-    public static highlight(editor: Editor,
+    public static highlight(editor: VisibleEditor,
                             key: string,
                             style: TextAttributeKey,
                             effects: HighlightTextEffects | null,
@@ -28,17 +28,18 @@ export class EditorHighlighterUtils {
             editor.getWidgetManager().addOverlayWidget(overlay);
         }
 
-        this.overlayMap.set(key, overlays);
+        if (!this.overlays.has(editor)) this.overlays.set(editor, new Map());
+        this.overlays.get(editor)!.set(key, overlays);
         editor.getView().triggerOverlaysRepaint();
         return overlays;
     }
 
-    public static clear(editor: Editor, key: string) {
-        if (this.overlayMap.has(key)) {
-            for (const overlay of this.overlayMap.get(key)!) {
-                overlay.destroy(editor);
-            }
+    public static clear(editor: VisibleEditor, key: string) {
+        const editorOverlays = this.overlays.get(editor);
+        for (const overlay of editorOverlays?.get(key) ?? []) {
+            overlay.destroy(editor);
         }
+        editorOverlays?.delete(key);
 
         editor.getView().triggerOverlaysRepaint();
     }

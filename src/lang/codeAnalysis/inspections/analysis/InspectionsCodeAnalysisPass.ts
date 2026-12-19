@@ -5,6 +5,7 @@ import {ProblemsHolder} from "../problems/ProblemsHolder";
 import {InspectionBase} from "../Inspection";
 import {InlineInspection} from "../../../../editor/ui/inline/inspection/InlineInspection";
 import {SynDocument} from "../../../syntax/api/document/SynDocument";
+import {LanguageBase} from "../../../LanguageBase";
 import {HTMLUtils} from "../../../../core/utils/HTMLUtils";
 
 /**
@@ -24,7 +25,7 @@ export class InspectionsCodeAnalysisPass implements CodeAnalysisPass<ProblemsHol
         this.holder.clear();
 
         return this.inspections
-            .filter(x => x.getApplicableLanguages().includes(this.document.getLanguage()))
+            .filter(x => LanguageBase.isApplicable(x.getApplicableLanguages(), this.document.getLanguage()))
             .map(x => x.buildVisitor(this.holder));
     }
 

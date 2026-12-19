@@ -102,6 +102,10 @@ export class CaretLayer {
         this._input.focus();
     }
 
+    destroy() {
+        clearInterval(this._blink);
+    }
+
     /**
      +--------------------------+
      |           Init           |
@@ -390,7 +394,9 @@ export class ViewLayers {
     }
 
     destroy(): void {
+        this.popupLayer.dispose();
         this.layers_el.remove();
+        this.caret.destroy();
     }
 
     render(): void {

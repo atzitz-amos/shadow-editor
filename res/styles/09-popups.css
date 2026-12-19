@@ -48,6 +48,27 @@
     padding-left: 3px !important;
 }
 
+/* Opens the submenu of an action */
+.context-action-submenu-arrow {
+    margin-left: auto;
+    padding: 4px 2px 4px 10px;
+    color: gray;
+    cursor: pointer;
+    visibility: hidden;
+}
+
+.selected > .context-action-submenu-arrow {
+    visibility: visible;
+}
+
+.context-action-submenu-arrow i {
+    font-size: 9px;
+}
+
+.context-action-submenu-arrow:hover {
+    color: #bfbfbf;
+}
+
 /* Auto complete */
 .autocomplete-popup {
     padding: 0;

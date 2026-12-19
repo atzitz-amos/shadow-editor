@@ -1,11 +1,11 @@
-import {SynParentElement} from "../../../../../lang/syntax/api/tree/SynParentElement";
-import {JsIdentifier} from "../../syntax/literal/JsIdentifier";
-import {ResolveScope} from "../../../../../lang/indexes/resolve/ResolveScope";
-import {SynModTree} from "../../../../../lang/codeGen/modification/SynModTree";
-import {AbstractSynTemplate} from "../../../../../lang/codeGen/template/AbstractSynTemplate";
-import {SynNamedElement} from "../../../../../lang/syntax/impl/reference/SynNamedElement";
-import {SimpleResolvedReference} from "../../../../../lang/indexes/resolve/result/SimpleResolvedReference";
-import {JsSynRecursiveVisitor} from "../../syntax/visitors/JsSynRecursiveVisitor";
+import {SynParentElement} from "../../../../lang/syntax/api/tree/SynParentElement";
+import {JsIdentifier} from "../syntax/literal/JsIdentifier";
+import {ResolveScope} from "../../../../lang/indexes/resolve/ResolveScope";
+import {SynModTree} from "../../../../lang/codeGen/modification/SynModTree";
+import {AbstractSynTemplate} from "../../../../lang/codeGen/template/AbstractSynTemplate";
+import {SynNamedElement} from "../../../../lang/syntax/impl/reference/SynNamedElement";
+import {SimpleResolvedReference} from "../../../../lang/indexes/resolve/result/SimpleResolvedReference";
+import {JsSynRecursiveVisitor} from "../syntax/visitors/JsSynRecursiveVisitor";
 
 /**
  *

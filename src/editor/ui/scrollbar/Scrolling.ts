@@ -27,12 +27,9 @@ export class Scrolling {
         this.scrollY = scrollY;
     }
 
+    /** The line of the document at the top of the view, whereas {@link scrollY} starts at the first line shown */
     get scrollYLines(): number {
-        return Math.ceil(this.scrollY / this.view.getLineHeight());
-    }
-
-    set scrollYLines(lines: number) {
-        this.scrollY = lines * this.view.getLineHeight();
+        return this.view.getEditor().getLineWindow().getFirstLine() + Math.ceil(this.scrollY / this.view.getLineHeight());
     }
 
     get scrollXChars(): number {
@@ -60,6 +57,11 @@ export class Scrolling {
         if (index !== -1) {
             this.scrollListeners.splice(index, 1);
         }
+    }
+
+    /** The scroll position, in pixels, that puts a line of the document at the top of the view */
+    lineToScrollY(line: number): number {
+        return (line - this.view.getEditor().getLineWindow().getFirstLine()) * this.view.getLineHeight();
     }
 
     /**
@@ -105,12 +107,13 @@ export class Scrolling {
     }
 
     private clampX(x: number): number {
-        const maxChars = this.view.getEditor().getOpenedDocument().getMaxLengthLine() - this.view.getVisualCharCount() + 2;
+        const maxChars = this.view.getEditor().getLineWindow().getMaxLineLength() - this.view.getVisualCharCount() + 2;
         return this.clamp(x, maxChars, this.view.getCharSize());
     }
 
     private clampY(y: number): number {
-        const maxLines = this.view.getEditor().getLineCount() - this.view.getVisualLineCount() + 2;
+        const editor = this.view.getEditor();
+        const maxLines = editor.getLineWindow().getLineCount() - this.view.getVisualLineCount() + editor.getOverscrollLines();
         return this.clamp(y, maxLines, this.view.getLineHeight());
     }
 
@@ -198,7 +201,7 @@ export class Scrolling {
         return 1 - Math.pow(1 - t, 3);
     }
 
-    private cancelAnimation() {
+    cancelAnimation() {
         if (this.animRafHandle !== null) {
             cancelAnimationFrame(this.animRafHandle);
             this.animRafHandle = null;

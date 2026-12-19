@@ -82,6 +82,7 @@
             import {QuickParseUtils} from "./src/lang/syntax/utils/QuickParseUtils";
             import {SettingsDialog} from "./src/app/ui/full/settings/dialog/SettingsDialog";
             import HTMLLangPlugin from "./src/plugins/htmlLang/HTMLLangPlugin";
+            import TSLangPlugin from "./src/plugins/tsLang/TSLangPlugin";
             import {JsFunctionTemplate} from "./src/plugins/jsLang/lang/codeGen/template/JsFunctionTemplate";
             import {JsReturnStatement} from "./src/plugins/jsLang/lang/syntax/statements/JsReturnStatement";
             import {
@@ -235,6 +236,7 @@
                 window.ui = await ShadowUIFactory.fullAppUI();
 
                 app.enable(JSLangPlugin.class);
+                app.enable(TSLangPlugin.class);
                 app.enable(HTMLLangPlugin.class);
                 app.enable(DebugToolsPlugin.class);
                 app.enable(RiscVAssemblyLangPlugin.class);

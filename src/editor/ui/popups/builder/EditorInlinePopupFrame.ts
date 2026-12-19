@@ -1,24 +1,26 @@
 import {PopupBuilder} from "./PopupBuilder";
-import {Editor} from "../../../Editor";
 import {EditorInlinePopup} from "../EditorInlinePopup";
 import {CloseOn} from "../../../../core/ui/api/Closeable";
+import {PopupMenu} from "../../../../core/ui/lib/menu/impl/PopupMenu";
+import {VisibleEditor} from "../../../VisibleEditor";
 
 /**
- * Common frame for popups anchored somewhere in the editor. Handles opening/closing, viewport-aware
- * positioning, and the default dismissal behavior: clicking outside the popup always closes it, and
- * (when {@link captureFocus} is enabled) so does pressing Escape.
- *
- * This frame has no notion of hover - a popup that should show/hide based on hovering some element
- * wires that up itself, on top of this default behavior, via {@link onPopupOpened}/{@link onPopupClosed},
- * rather than the frame knowing about it.
- *
- * Subclasses are responsible for:
- *  - telling the frame which {@link Editor} the popup layer belongs to ({@link getEditor})
- *  - computing where the popup should be anchored ({@link computeAnchor})
- *
+ * What a popup is positioned against, in the popup layer's own local coordinate space.
+ */
+export type PopupAnchor = {
+    x: number,
+    top: number,
+    bottom: number,
+    /**
+     * Puts the popup next to these edges, its top aligned with `top`, rather than below or above the anchor:
+     * on the right, flipped to the left when there isn't enough room. `x` and `bottom` are then ignored.
+     */
+    beside?: { left: number, right: number }
+}
+
+/**
  * @author Atzitz Amos
  * @date 6/1/2026
- * @since 1.0.0
  */
 export abstract class EditorInlinePopupFrame {
     protected showDelay = 0;
@@ -26,6 +28,7 @@ export abstract class EditorInlinePopupFrame {
 
     private showTimer: ReturnType<typeof setTimeout> | null = null;
     private popup: EditorInlinePopup | null = null;
+    private child: EditorInlinePopupFrame | null = null;
     private shouldCaptureFocus = false;
     private closeOnFlags: CloseOn = CloseOn.ESCAPE;
 
@@ -67,17 +70,30 @@ export abstract class EditorInlinePopupFrame {
     }
 
     /**
+     * Attaches the frame of another popup to this one, closing the one previously attached. Null only does the
+     * latter. Meant for the child frame itself to call when it opens, see {@link ChildPopupFrame}.
+     */
+    public setChild(child: EditorInlinePopupFrame | null): void {
+        if (this.child === child) return;
+
+        this.child?.hide();
+        this.child = child;
+    }
+
+    /**
      * Moves the open popup back onto its anchor, e.g. after its content, and so its size, changed or after
-     * the editor scrolled. Does nothing while the popup is closed.
+     * the editor scrolled. Its child follows. Does nothing while the popup is closed.
      */
     public reposition(): void {
         if (this.popup === null || this.popup.isDisposed()) return;
 
         const {x, y} = this.computePosition(this.popup);
         this.popup.move(x, y);
+
+        this.child?.reposition();
     }
 
-    protected abstract getEditor(): Editor;
+    protected abstract getEditor(): VisibleEditor;
 
     /**
      * Computes the rectangle the popup should be anchored to, in the popup layer's own local
@@ -91,7 +107,7 @@ export abstract class EditorInlinePopupFrame {
      * coordinates by subtracting `layerBounds.left`/`layerBounds.top`. A subclass whose source of
      * truth is already local to this frame (e.g. `Editor.offsetToXY`) can ignore it.
      */
-    protected abstract computeAnchor(layerBounds: DOMRect): { x: number; top: number; bottom: number };
+    protected abstract computeAnchor(layerBounds: DOMRect): PopupAnchor;
 
     /**
      * Hook for subclasses that need extra behavior once the popup element exists - e.g. a
@@ -124,7 +140,6 @@ export abstract class EditorInlinePopupFrame {
 
         popup.open(x, y, this.closeOnFlags);
         this.popup = popup;
-        // The popup can be closed behind our back by one of its CloseOn flags
         popup.setOnDisposed(() => {
             if (this.popup === popup) this.hide();
         });
@@ -136,14 +151,15 @@ export abstract class EditorInlinePopupFrame {
 
         if (this.shouldCaptureFocus) {
             document.addEventListener("keydown", this.onPopupKeyDown, true);
-            popupElement.focus();
+            popup.focus();
         }
 
         this.onPopupOpened(popupElement);
     }
 
     /**
-     * Only wired up when {@link captureFocus} is enabled. Override to react to other keys;
+     * Only wired up when {@link captureFocus} is enabled, and not called while a child that captures the focus
+     * is open: the keys are then for the child. Override to react to other keys;
      * call `super.onKeyDown(event)` to keep the default Escape-to-close behavior.
      */
     protected onKeyDown(event: KeyboardEvent): void {
@@ -160,7 +176,8 @@ export abstract class EditorInlinePopupFrame {
         if (popup === null) {
             return;
         }
-        // Cleared first: disposing the popup and the onPopupClosed hook can both lead back here
+        this.child?.hide();
+
         this.popup = null;
 
         document.removeEventListener("mousedown", this.onOutsideMouseDown, true);
@@ -168,16 +185,19 @@ export abstract class EditorInlinePopupFrame {
             document.removeEventListener("keydown", this.onPopupKeyDown, true);
         }
 
-        // Only take the focus back if the popup had it: a popup that never captured it may be closing precisely
-        // because the focus went somewhere else, and must not steal it back.
         const hadFocus = this.shouldCaptureFocus || popup.getUnderlyingElement().contains(document.activeElement);
 
         popup.setOnDisposed(null);
         popup.dispose();
 
-        if (hadFocus) this.getEditor().getView().focus();
+        if (hadFocus) this.restoreFocus();
 
         this.onPopupClosed();
+    }
+
+    /** Called when the popup closes while it had the focus. Gives it back to the editor by default. */
+    protected restoreFocus(): void {
+        this.getEditor().getView().focus();
     }
 
     protected cancelShow(): void {
@@ -187,14 +207,26 @@ export abstract class EditorInlinePopupFrame {
         }
     }
 
+    /** Whether `target` is in the popup or in one of those attached to it */
     protected isWithinPopup(target: EventTarget | null): boolean {
-        return target instanceof Node && this.popup !== null &&
-            this.popup.getUnderlyingElement().contains(target);
+        const menu = PopupMenu.getCurrent();
+        if (menu !== null && target instanceof Node && menu.getElement().contains(target)) target = menu.getAnchor();
+
+        if (target instanceof Node && this.popup !== null && this.popup.getUnderlyingElement().contains(target)) {
+            return true;
+        }
+        return this.child !== null && this.child.isWithinPopup(target);
+    }
+
+    /** Whether the keys are for this popup or one of those attached to it */
+    private isCapturingKeys(): boolean {
+        if (this.popup === null) return false;
+        return this.shouldCaptureFocus || (this.child !== null && this.child.isCapturingKeys());
     }
 
     /**
      * Where `popup` should be, in the popup layer's own local coordinate space: below its anchor, flipped above
-     * it when there isn't enough room, and always inside the layer.
+     * it when there isn't enough room, or beside it if the anchor says so, and always inside the layer.
      */
     private computePosition(popup: EditorInlinePopup): { x: number; y: number } {
         const popupLayer = this.getEditor().getView().getLayers().getPopupLayer();
@@ -202,10 +234,20 @@ export abstract class EditorInlinePopupFrame {
         const popupBounds = popup.measure();
         const anchor = this.computeAnchor(layerBounds);
 
-        // Everything from here on is in the popup layer's own local coordinate space: (0, 0) is
-        // the layer's top-left corner, and popupWidth/popupHeight are its usable extent.
         const popupWidth = layerBounds.right - layerBounds.left;
         const popupHeight = layerBounds.bottom - layerBounds.top;
+
+        if (anchor.beside) {
+            const right = anchor.beside.right + 2;
+            const left = anchor.beside.left - popupBounds.width - 2;
+            const fitsRight = right + popupBounds.width <= popupWidth;
+
+            const besideX = fitsRight || left < 0 ? right : left;
+            return {
+                x: Math.max(0, Math.min(besideX, popupWidth - popupBounds.width)),
+                y: Math.max(0, Math.min(anchor.top, popupHeight - popupBounds.height))
+            };
+        }
 
         let x = anchor.x;
         let y = anchor.bottom + 2;
@@ -217,8 +259,6 @@ export abstract class EditorInlinePopupFrame {
             if (fitsAbove) {
                 y = above;
             } else {
-                // Neither side fully fits (e.g. an anchor right at the top of the layer) - clamp
-                // inside the layer instead of flipping off-screen.
                 y = Math.max(0, Math.min(y, popupHeight - popupBounds.height));
             }
         }
@@ -232,9 +272,7 @@ export abstract class EditorInlinePopupFrame {
     }
 
     private readonly onPopupMouseDown = (event: MouseEvent): void => {
-        // Keep clicks inside the popup from bubbling up to editor-level handlers.
         event.stopPropagation();
-        // A popup that closes when the editor loses the focus must not take it by being clicked.
         if (this.closeOnFlags & CloseOn.BLUR) event.preventDefault();
     };
 
@@ -245,6 +283,11 @@ export abstract class EditorInlinePopupFrame {
     };
 
     private readonly onPopupKeyDown = (event: KeyboardEvent): void => {
+        if (this.child !== null && this.child.isCapturingKeys()) return;
+
+        const menu = PopupMenu.getCurrent();
+        if (menu !== null && this.isWithinPopup(menu.getAnchor())) return;
+
         this.onKeyDown(event);
     };
 }

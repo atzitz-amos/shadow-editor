@@ -1,5 +1,5 @@
-import {Editor} from "../../../Editor";
 import {EditorInlinePopup} from "../EditorInlinePopup";
+import {VisibleEditor} from "../../../VisibleEditor";
 
 /**
  *
@@ -8,5 +8,5 @@ import {EditorInlinePopup} from "../EditorInlinePopup";
  * @since 1.0.0
  */
 export interface PopupBuilder {
-    build(editor: Editor): EditorInlinePopup;
+    build(editor: VisibleEditor): EditorInlinePopup;
 }

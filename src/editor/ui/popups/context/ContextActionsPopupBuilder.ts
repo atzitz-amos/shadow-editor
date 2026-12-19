@@ -1,8 +1,9 @@
-import {Editor} from "../../../Editor";
 import {PopupBuilder} from "../builder/PopupBuilder";
 import {EditorInlinePopup} from "../EditorInlinePopup";
 import {ContextActionsPopup} from "./ContextActionsPopup";
 import {ContextActionBase} from "./provider/ContextActionBase";
+import {VisibleEditor} from "../../../VisibleEditor";
+import {EditorImpl} from "../../../impl/EditorImpl";
 
 
 /**
@@ -13,6 +14,8 @@ import {ContextActionBase} from "./provider/ContextActionBase";
  */
 export class ContextActionsPopupBuilder implements PopupBuilder {
     private actionChosenCallback: ((selected: ContextActionBase | null) => void) | null = null;
+    private selectionChangedCallback: ((selected: ContextActionBase | null) => void) | null = null;
+    private submenuRequestedCallback: ((action: ContextActionBase) => void) | null = null;
     private focusList: boolean = true;
 
     constructor(private readonly elements: ContextActionBase[]) {
@@ -20,6 +23,18 @@ export class ContextActionsPopupBuilder implements PopupBuilder {
 
     public setOnActionChosen(callback: (selected: ContextActionBase | null) => void): ContextActionsPopupBuilder {
         this.actionChosenCallback = callback;
+        return this;
+    }
+
+    /** See {@link ContextActionsPopup.setOnSelectionChanged} */
+    public setOnSelectionChanged(callback: (selected: ContextActionBase | null) => void): ContextActionsPopupBuilder {
+        this.selectionChangedCallback = callback;
+        return this;
+    }
+
+    /** See {@link ContextActionsPopup.setOnSubmenuRequested} */
+    public setOnSubmenuRequested(callback: (action: ContextActionBase) => void): ContextActionsPopupBuilder {
+        this.submenuRequestedCallback = callback;
         return this;
     }
 
@@ -32,9 +47,12 @@ export class ContextActionsPopupBuilder implements PopupBuilder {
         return this;
     }
 
-    build(editor: Editor): EditorInlinePopup {
+    build(editor: VisibleEditor): EditorInlinePopup {
+        if (!(editor instanceof EditorImpl)) throw new Error("Cannot build context actions popup for non-EditorImpl editor");
         const popup = new ContextActionsPopup(editor, this.elements, this.focusList);
         if (this.actionChosenCallback) popup.setOnActionChosen(this.actionChosenCallback);
+        if (this.selectionChangedCallback) popup.setOnSelectionChanged(this.selectionChangedCallback);
+        if (this.submenuRequestedCallback) popup.setOnSubmenuRequested(this.submenuRequestedCallback);
         return popup;
     }
 }

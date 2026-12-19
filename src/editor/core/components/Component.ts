@@ -1,7 +1,7 @@
-import {Editor} from "../../Editor";
+import {VisibleEditor} from "../../VisibleEditor";
 
 export interface Component {
     name: string;
 
-    onDestroy(editor: Editor): void;
+    onDestroy(editor: VisibleEditor): void;
 }

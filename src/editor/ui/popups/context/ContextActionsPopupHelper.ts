@@ -3,6 +3,9 @@ import {ContextActionsPopupBuilder} from "./ContextActionsPopupBuilder";
 import {OffsetAttachedPopupFrame} from "../builder/OffsetAttachedPopupFrame";
 import {ContextActionProviderRegistry} from "./provider/ContextActionProviderRegistry";
 import {ContextActionBase} from "./provider/ContextActionBase";
+import {ContextActionsPopup} from "./ContextActionsPopup";
+import {ChildPopupFrame} from "../builder/ChildPopupFrame";
+import {EditorInlinePopupFrame} from "../builder/EditorInlinePopupFrame";
 
 /**
  *
@@ -26,11 +29,23 @@ export class ContextActionsPopupHelper {
                     popup.dispose();
                     if (selected) await selected.onSelected(editor);
                     editor.repaintView();
-                });
+                })
+                .setOnSelectionChanged(() => popup.setChild(null))
+                .setOnSubmenuRequested(action => this.openSubmenu(editor, popup, action));
 
             const popup = new OffsetAttachedPopupFrame(editor, builder)
                 .captureFocus(true)
                 .attachToOffset(editor.getPrimaryCaret().getOffset())
         }
+    }
+
+    private static openSubmenu(editor: Editor, frame: EditorInlinePopupFrame, action: ContextActionBase) {
+        const submenu = action.getSubmenu(editor, () => frame.dispose());
+        if (!submenu) return;
+
+        const popup = frame.getPopup() as ContextActionsPopup | null;
+        new ChildPopupFrame(editor, frame, submenu, popup?.getSelectedRow())
+            .captureFocus()
+            .open();
     }
 }

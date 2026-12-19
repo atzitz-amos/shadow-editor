@@ -79,28 +79,28 @@ export class LangRegistry {
 
     getAllSmartInsertActions(language: LanguageBase): SmartInlineInsertAction[] {
         return LangRegistry.smartInsertEP.getAll()
-            .filter(action => action.getApplicableLanguages().includes(language))
+            .filter(action => LanguageBase.isApplicable(action.getApplicableLanguages(), language))
             .toSorted((a, b) => b.getPriority() - a.getPriority());
     }
 
     getAllSmartDeleteActions(language: LanguageBase): SmartInlineDeleteAction[] {
         return LangRegistry.smartDeleteEP.getAll()
-            .filter(action => action.getApplicableLanguages().includes(language))
+            .filter(action => LanguageBase.isApplicable(action.getApplicableLanguages(), language))
             .toSorted((a, b) => b.getPriority() - a.getPriority());
     }
 
     getAllSmartEnterActions(language: LanguageBase): SmartInlineEnterAction[] {
-        return LangRegistry.smartEnterEP.getAll().filter(action => action.getApplicableLanguages().includes(language))
+        return LangRegistry.smartEnterEP.getAll().filter(action => LanguageBase.isApplicable(action.getApplicableLanguages(), language))
             .toSorted((a, b) => b.getPriority() - a.getPriority());
     }
 
     getAllSmartHighlights(language: LanguageBase): SmartInlineHighlight[] {
-        return LangRegistry.smartHighlightEP.getAll().filter(action => action.getApplicableLanguages().includes(language))
+        return LangRegistry.smartHighlightEP.getAll().filter(action => LanguageBase.isApplicable(action.getApplicableLanguages(), language))
             .toSorted((a, b) => b.getPriority() - a.getPriority());
     }
 
     getAllTokenHoverActions(language: LanguageBase): TokenHoverAction[] {
-        return LangRegistry.tokenHoverEP.getAll().filter(action => action.getApplicableLanguages().includes(language));
+        return LangRegistry.tokenHoverEP.getAll().filter(action => LanguageBase.isApplicable(action.getApplicableLanguages(), language));
     }
 
     getAllFileTypeHandlers(): FileTypeProvider[] {

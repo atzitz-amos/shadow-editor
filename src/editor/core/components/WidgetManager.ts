@@ -1,10 +1,10 @@
 import {TextRange} from "../../../core/text/range/TextRange";
 import {GutterComponent} from "../../ui/gutter/components/GutterComponent";
 import {GutterLine} from "../../ui/gutter/components/GutterLine";
-import {Editor} from "../../Editor";
 import {WidgetRenderer} from "./WidgetRenderer";
 import {OverlayWidget} from "../../ui/inline/widget/overlay/OverlayWidget";
 import {InlayWidget} from "../../ui/inline/widget/inlay/InlayWidget";
+import {VisibleEditor} from "../../VisibleEditor";
 
 
 /**
@@ -17,7 +17,7 @@ export class WidgetManager {
     private readonly renderer: WidgetRenderer;
 
 
-    constructor(private readonly editor: Editor) {
+    constructor(private readonly editor: VisibleEditor) {
         this.renderer = new WidgetRenderer(this);
     }
 
@@ -118,8 +118,14 @@ export class WidgetManager {
     }
 
     getCustomHighlighter() {
-        const mode = this.editor.getBehaviorManager().getCurrentMode();
-        return mode ? mode.getCustomHighlighter() : null;
+        return this.editor.getCustomHighlighter();
+    }
+
+    clearGutterComponents() {
+        for (let component of this.gutterComponents) {
+            component.onDestroy(this.editor);
+        }
+        this.gutterComponents = [];
     }
 
     private cleanupStaleOverlays() {
@@ -132,12 +138,5 @@ export class WidgetManager {
             }
         }
         this.overlays = newOverlays;
-    }
-
-    clearGutterComponents() {
-        for (let component of this.gutterComponents) {
-            component.onDestroy(this.editor);
-        }
-        this.gutterComponents = [];
     }
 }

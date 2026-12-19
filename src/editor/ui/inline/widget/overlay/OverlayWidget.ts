@@ -3,6 +3,7 @@ import {Editor} from "../../../../Editor";
 import {Overlay} from "./Overlay";
 import {HTMLSpanView} from "../../view/HTMLSpanView";
 import {TrackedRange} from "../../../../../core/text/range/TrackedRange";
+import {VisibleEditor} from "../../../../VisibleEditor";
 
 /**
  * Represents an overlay UI component in the editor. Overlays are displayed above the text content
@@ -20,7 +21,7 @@ export abstract class OverlayWidget implements InlineWidget {
 
     abstract getRange(): TrackedRange;
 
-    abstract destroy(editor: Editor): void;
+    abstract destroy(editor: VisibleEditor): void;
 
     abstract init(overlay: Overlay): void;
 
@@ -40,7 +41,7 @@ export abstract class OverlayWidget implements InlineWidget {
      * @internal
      * @final
      * */
-    internalInit(editor: Editor, spans: HTMLSpanElement[]) {
+    internalInit(editor: VisibleEditor, spans: HTMLSpanElement[]) {
         this.init(new Overlay(new HTMLSpanView(editor, spans), this.getRange()));
     }
 }

@@ -1,7 +1,7 @@
 import {View} from "../../ui/view/View";
 import {InlayWidget} from "../../ui/inline/widget/inlay/InlayWidget";
-import {Editor} from "../../Editor";
 import {InlayRecord} from "./InlayManager";
+import {VisibleEditor} from "../../VisibleEditor";
 
 export class InlayUtils {
     static getInlayWidth(view: View, inlay: InlayWidget): number {
@@ -15,7 +15,7 @@ export class InlayUtils {
         return width;
     }
 
-    static toInlayRecord(inlay: InlayWidget, editor: Editor): InlayRecord {
+    static toInlayRecord(inlay: InlayWidget, editor: VisibleEditor): InlayRecord {
         return {
             offset: inlay.getOffset(),
             deltaOffset: inlay.getLogicalDelta(),

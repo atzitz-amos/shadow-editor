@@ -1,6 +1,5 @@
-import {View} from "../../view/View";
 import {GutterComponent} from "./GutterComponent";
-import {Editor} from "../../../Editor";
+import {VisibleEditor} from "../../../VisibleEditor";
 
 export class GutterLine implements GutterComponent {
     name: "gutter-line";
@@ -13,7 +12,7 @@ export class GutterLine implements GutterComponent {
         this.line = line;
     }
 
-    onDestroy(editor: Editor): void {
+    onDestroy(editor: VisibleEditor): void {
     }
 
 

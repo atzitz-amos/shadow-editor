@@ -1,8 +1,8 @@
 import {Component} from "../../core/components/Component";
-import {Editor} from "../../Editor";
 import {View} from "../view/View";
 import {HTMLUtils} from "../../../core/utils/HTMLUtils";
 import {ScrollMode} from "./Scrolling";
+import {VisibleEditor} from "../../VisibleEditor";
 
 
 export class VScrollBar implements Component {
@@ -18,7 +18,7 @@ export class VScrollBar implements Component {
     constructor(private view: View) {
     }
 
-    onDestroy(editor: Editor): void {
+    onDestroy(editor: VisibleEditor): void {
         document.removeEventListener("mousemove", this.onDocMouseMove);
         document.removeEventListener("mouseup", this.onDocMouseUp);
     }

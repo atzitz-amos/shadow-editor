@@ -10,5 +10,5 @@ import {FragmentStyle} from "../../../core/highlighter/FragmentStyle";
 export interface ICustomHighlighter {
     allowHighlighting(fragment: Fragment): boolean;
 
-    getDefaultHighlighting(fragment: Fragment): FragmentStyle;
+    getReplacedHighlighting(fragment: Fragment): FragmentStyle;
 }

@@ -12,6 +12,7 @@ export class CompletionTriggerManager {
     private static readonly triggerHandlerEP = new ExtensionPoint<CompletionTriggerHandler>("completion", CompletionTriggerHandler);
 
     public static getTriggerHandler(language: LanguageBase) {
-        return this.triggerHandlerEP.getAll().find(handler => handler.getApplicableLanguages().includes(language)) || null;
+        return LanguageBase.findInHierarchy(language, candidate =>
+            this.triggerHandlerEP.getAll().find(handler => handler.getApplicableLanguages().includes(candidate)));
     }
 }

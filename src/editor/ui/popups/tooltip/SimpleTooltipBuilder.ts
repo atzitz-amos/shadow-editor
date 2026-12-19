@@ -2,6 +2,7 @@ import {PopupBuilder} from "../builder/PopupBuilder";
 import {SimpleTooltipPopup} from "./SimpleTooltipPopup";
 import {Editor} from "../../../Editor";
 import {EditorInlinePopup} from "../EditorInlinePopup";
+import {VisibleEditor} from "../../../VisibleEditor";
 
 /**
  *
@@ -14,7 +15,7 @@ export class SimpleTooltipBuilder implements PopupBuilder {
 
     }
 
-    build(editor: Editor): EditorInlinePopup {
+    build(editor: VisibleEditor): EditorInlinePopup {
         return new SimpleTooltipPopup(editor, this.message);
     }
 

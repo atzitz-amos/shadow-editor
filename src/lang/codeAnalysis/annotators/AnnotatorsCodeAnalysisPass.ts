@@ -3,6 +3,7 @@ import {SynNodeVisitor} from "../../syntax/visitors/SynNodeVisitor";
 import {HighlightHolder} from "../../../editor/ui/highlighter/HighlightHolder";
 import {Editor} from "../../../editor/Editor";
 import {SynDocument} from "../../syntax/api/document/SynDocument";
+import {LanguageBase} from "../../LanguageBase";
 import {AnnotatorBase} from "./AnnotatorBase";
 import {DocumentHighlightHolder} from "../../../editor/ui/highlighter/DocumentHighlightHolder";
 
@@ -25,7 +26,7 @@ export class AnnotatorsCodeAnalysisPass implements CodeAnalysisPass<HighlightHol
 
     collectVisitors(): SynNodeVisitor[] {
         return this.annotators
-            .filter(x => x.getApplicableLanguages().includes(this.document.getLanguage()))
+            .filter(x => LanguageBase.isApplicable(x.getApplicableLanguages(), this.document.getLanguage()))
             .map(x => x.buildVisitor(this.holder));
     }
 

@@ -13,6 +13,7 @@ import {SMetaRowView} from "./SMetaRowView";
 import {ITab} from "../../../../../core/tabs/ITab";
 import {EditorTab} from "../../../../../core/tabs/EditorTab";
 import {MainEditorChangedEvent} from "../../../../events/MainEditorChangedEvent";
+import {EditorImpl} from "../../../../../../editor/impl/EditorImpl";
 
 /**
  *
@@ -28,7 +29,7 @@ export class SMainEditorView extends UIComponent {
     private readonly editorElement: HTMLElement;
 
     @CommonKey(UICommonKeys.MAIN_EDITOR)
-    private currentEditor: Editor | null = null;
+    private currentEditor: EditorImpl | null = null;
 
     @CommonKey(UICommonKeys.CURRENT_TAB)
     private currentTab: ITab | null = null;
@@ -67,7 +68,7 @@ export class SMainEditorView extends UIComponent {
             this.noOpenedEditorsView.dispose();
 
             if (!this.currentEditor) {
-                this.currentEditor = new Editor(this.currentTab.getDocumentView());
+                this.currentEditor = new EditorImpl(this.currentTab.getDocumentView());
             } else {
                 this.currentEditor.changeDocument(this.currentTab.getDocumentView());
             }

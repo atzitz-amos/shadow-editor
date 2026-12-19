@@ -1,6 +1,6 @@
-import {Editor} from "../../../Editor";
 import {GutterComponent} from "./GutterComponent";
 import {Icon} from "../../../../core/ui/icons/Icon";
+import {VisibleEditor} from "../../../VisibleEditor";
 
 /**
  *
@@ -26,6 +26,6 @@ export class SimpleGutterIcon implements GutterComponent {
         return this.element;
     }
 
-    onDestroy(editor: Editor): void {
+    onDestroy(editor: VisibleEditor): void {
     }
 }

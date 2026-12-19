@@ -1,10 +1,10 @@
 import {InlinePopup} from "./InlinePopup";
-import {Editor} from "../../Editor";
 import {HTMLUtils} from "../../../core/utils/HTMLUtils";
 import {EditorKeysHelper} from "../../core/keycontext/EditorKeysHelper";
 import {CloseOn} from "../../../core/ui/api/Closeable";
 import {UIComponentMixin} from "../../../core/ui/engine/components/UIComponent";
 import {Measurable} from "../../../core/ui/engine/mixins/Measurable";
+import {VisibleEditor} from "../../VisibleEditor";
 
 /**
  *
@@ -16,11 +16,9 @@ export abstract class EditorInlinePopup extends UIComponentMixin(Measurable) imp
     protected isOpen = false;
     private disposedCallback: (() => void) | null = null;
 
-    protected constructor(protected editor: Editor, className: string, private closeOn: CloseOn) {
+    protected constructor(protected editor: VisibleEditor, className: string, private closeOn: CloseOn) {
         super(HTMLUtils.createDiv("editor-popup " + className));
 
-        // The view scrolls the editor on every wheel event and cancels its default: one over a popup must not
-        // reach it, or the popup could not be scrolled with the wheel.
         this.getUnderlyingElement().addEventListener("wheel", e => e.stopPropagation(), {passive: true});
     }
 
@@ -69,6 +67,11 @@ export abstract class EditorInlinePopup extends UIComponentMixin(Measurable) imp
         }
         this.getUnderlyingElement().style.left = HTMLUtils.px(x);
         this.getUnderlyingElement().style.top = HTMLUtils.px(y);
+    }
+
+    /** Takes the keyboard focus. Override to give it to a part of the popup instead. */
+    focus(): void {
+        this.getUnderlyingElement().focus();
     }
 
     getHeight(): number {

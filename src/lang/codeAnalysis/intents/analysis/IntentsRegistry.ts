@@ -18,7 +18,7 @@ export class IntentsRegistry {
     }
 
     static getForLanguage(language: LanguageBase) {
-        return IntentsRegistry.getAllIntents().filter(intent => intent.getApplicableLanguage().includes(language));
+        return IntentsRegistry.getAllIntents().filter(intent => LanguageBase.isApplicable(intent.getApplicableLanguage(), language));
     }
 
     static getInstance() {

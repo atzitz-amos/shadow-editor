@@ -1,12 +1,12 @@
-import {Editor} from "../../Editor";
 import {LogicalPosition} from "./LogicalPosition";
 import {VisualPosition} from "./VisualPosition";
 import {XYPoint} from "./XYPoint";
 import {InlayManager} from "../inlay/InlayManager";
 import {View} from "../../ui/view/View";
+import {VisibleEditor} from "../../VisibleEditor";
 
 export class EditorCoordinateMapper {
-    private readonly editor: Editor;
+    private readonly editor: VisibleEditor;
     private readonly inlayManager: InlayManager;
 
     constructor(private view: View) {
@@ -120,8 +120,7 @@ export class EditorCoordinateMapper {
         let visualY = Math.floor((point.y + this.view.scrolling.scrollYOffset) / lineHeight) + scrollYLines;
 
         const document = this.editor.getOpenedDocument();
-        if (visualY < 0) visualY = 0;
-        else if (visualY >= document.getLineCount()) visualY = document.getLineCount() - 1;
+        visualY = this.editor.getLineWindow().clamp(visualY);
 
         const inlays = this.inlayManager.getInlays();
         const lineStart = document.getLineData(visualY).getStart();
@@ -167,7 +166,7 @@ export class EditorCoordinateMapper {
 
         const document = this.editor.getOpenedDocument();
 
-        if (visualY < 0 || visualY >= document.getLineCount()) return null;
+        if (!this.editor.getLineWindow().contains(visualY)) return null;
 
         const inlays = this.inlayManager.getInlays();
         const lineStart = document.getLineData(visualY).getStart();
@@ -198,10 +197,8 @@ export class EditorCoordinateMapper {
         const lineHeight = this.view.getLineHeight();
         const scrollYLines = this.view.scrolling.scrollYOffset === 0 ? this.view.scrolling.scrollYLines : this.view.scrolling.scrollYLines - 1;
 
-        let line = Math.floor((y + this.view.scrolling.scrollYOffset) / lineHeight) + scrollYLines;
-        if (line < 0) line = 0;
-        else if (line >= this.editor.getOpenedDocument().getLineCount()) line = this.editor.getOpenedDocument().getLineCount() - 1;
+        const line = Math.floor((y + this.view.scrolling.scrollYOffset) / lineHeight) + scrollYLines;
 
-        return line;
+        return this.editor.getLineWindow().clamp(line);
     }
 }

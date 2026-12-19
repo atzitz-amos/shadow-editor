@@ -1,6 +1,6 @@
-import {Editor} from "../../Editor";
 import {InlayWidget} from "../../ui/inline/widget/inlay/InlayWidget";
 import {InlayUtils} from "./InlayUtils";
+import {VisibleEditor} from "../../VisibleEditor";
 
 export type InlayRecord = {
     offset: Offset,
@@ -11,7 +11,7 @@ export type InlayRecord = {
 export class InlayManager {
     private readonly inlays: InlayRecord[] = [];
 
-    constructor(private editor: Editor) {
+    constructor(private editor: VisibleEditor) {
 
     }
 

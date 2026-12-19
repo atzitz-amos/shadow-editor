@@ -6,7 +6,7 @@ import {SynNode} from "../../../lang/syntax/api/SynNode";
 import JsLang from "../lang/JsLang";
 import {JsForIStatement} from "../lang/syntax/statements/JsForIStatement";
 import {JsIdentifier} from "../lang/syntax/literal/JsIdentifier";
-import {JsIdentifierUsageInScopeSearch} from "../lang/codeGen/search/JsIdentifierUsageInScopeSearch";
+import {JsIdentifierUsageInScopeSearch} from "../lang/codeSearch/JsIdentifierUsageInScopeSearch";
 import {JsNumberLiteral} from "../lang/syntax/literal/JsNumberLiteral";
 import {JsBinaryExpr} from "../lang/syntax/expr/JsBinaryExpr";
 import {JsMemberAccessExpr} from "../lang/syntax/expr/JsMemberAccessExpr";

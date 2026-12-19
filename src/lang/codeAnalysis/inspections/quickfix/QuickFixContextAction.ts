@@ -1,6 +1,7 @@
 import {Icon} from "../../../../core/ui/icons/Icon";
 import {Editor} from "../../../../editor/Editor";
 import {ContextActionBase} from "../../../../editor/ui/popups/context/provider/ContextActionBase";
+import {PopupBuilder} from "../../../../editor/ui/popups/builder/PopupBuilder";
 import {QuickFix} from "./QuickFix";
 import {CodeProblem} from "../problems/CodeProblem";
 import {SynDocumentManager} from "../../../syntax/manager/SynDocumentManager";
@@ -42,6 +43,14 @@ export class QuickFixContextAction implements ContextActionBase {
 
     getDescription(): string {
         return this.quickFix.getDescription();
+    }
+
+    hasSubmenu(): boolean {
+        return false;
+    }
+
+    getSubmenu(): PopupBuilder | null {
+        return null;
     }
 
     getIcon?(): Icon | null {

@@ -3,6 +3,7 @@ import {ResolveScope} from "../resolve/ResolveScope";
 import {ResolvedReference} from "../resolve/result/ResolvedReference";
 import {SynGlobalScope} from "../scope/SynGlobalScope";
 import {SynTree} from "../../syntax/api/tree/SynTree";
+import {SynNamedElement} from "../../syntax/impl/reference/SynNamedElement";
 
 /**
  *
@@ -46,6 +47,20 @@ export class DocumentLevelIndexFile implements IndexFile {
 
     resolveGlobal(name: string, scope: ResolveScope): ResolvedReference {
         return this.globalScope.resolve(name, scope);
+    }
+
+    getAllDeclarations(scope: ResolveScope): Map<string, SynNamedElement> {
+        let results: Map<string, SynNamedElement> = new Map();
+        for (const parent of this.parents) {
+            if (parent.acceptChildrenResolveRequest(scope)) {
+                const parentDeclarations = parent.getAllDeclarations(scope);
+                for (const [name, declaration] of parentDeclarations.entries()) {
+                    results.set(name, declaration);
+                }
+            }
+        }
+
+        return results;
     }
 
     acceptChildrenResolveRequest(scope: ResolveScope): boolean {

@@ -103,6 +103,11 @@ export class ViewPropertiesManager {
         return this.visualCharCount;
     }
 
+    public destroy(): void {
+        this.sizerCleanup?.();
+        this.sizerCleanup = null;
+    }
+
     private load(ev: EditorAttachedEvent) {
         this.root = ev.getEditor().getRootElement();
 
@@ -114,7 +119,6 @@ export class ViewPropertiesManager {
             this.updateSetting(setting, setting.getCurrentValue());
 
         this.sizerCleanup = _sizer(this.root, (charSize) => {
-            // A hidden editor measures 0, keep the last valid size instead
             if (!(charSize > 0)) return;
             this.cachedCharSize = charSize;
             this.recomputeCounts();

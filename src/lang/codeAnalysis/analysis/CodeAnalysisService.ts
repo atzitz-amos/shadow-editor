@@ -25,6 +25,10 @@ export class CodeAnalysisService {
         });
     }
 
+    dispose(): void {
+        GlobalState.getMainEventBus().unsubscribeAll(this);
+    }
+
     restart() {
         if (!this.editor.getCurrentLanguage() || !LanguageParserDefinition.has(this.editor.getCurrentLanguage())) return;
         const synDocument = SynDocumentManager.getOpenedSynDocument(this.editor);
@@ -45,6 +49,8 @@ export class CodeAnalysisService {
 
 
     private update(synDocument: SynDocument) {
+        if (this.editor.isDisposed()) return;
+
         const holder = this.getManager().ensureUpToDate(synDocument);
         holder.applyAll(this.editor);
     }

@@ -1,4 +1,6 @@
 import {ReferenceResolver} from "./resolve/ReferenceResolver";
+import {SynNamedElement} from "../syntax/impl/reference/SynNamedElement";
+import {ResolveScope} from "./resolve/ResolveScope";
 
 /**
  *
@@ -8,6 +10,8 @@ import {ReferenceResolver} from "./resolve/ReferenceResolver";
  */
 export interface IndexFile extends ReferenceResolver {
     getParents(): IndexFile[];
+
+    getAllDeclarations(scope: ResolveScope): Map<string, SynNamedElement>;
 
     makeAvailable(file: IndexFile): void;
 }

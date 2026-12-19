@@ -12,6 +12,6 @@ export class CodeCompletionProvidersRegistry {
     private static readonly completionProviderEP = new ExtensionPoint("completion/provider", CodeCompletionProvider);
 
     public static getCompletionProviders(language: LanguageBase): CodeCompletionProvider[] {
-        return this.completionProviderEP.getAll().filter(provider => provider.getApplicableLanguages().includes(language));
+        return this.completionProviderEP.getAll().filter(provider => LanguageBase.isApplicable(provider.getApplicableLanguages(), language));
     }
 }

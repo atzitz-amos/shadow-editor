@@ -40,6 +40,19 @@ export class EventBus {
     }
 
     /**
+     * Detaches this EventBus from its parent and drops all of its subscriptions. Events published on it afterwards
+     * reach nobody.
+     */
+    dispose(): void {
+        if (this.parentBus) {
+            const index = this.parentBus.children.indexOf(this);
+            if (index !== -1) this.parentBus.children.splice(index, 1);
+            this.parentBus = null;
+        }
+        this.subscriptions.clear();
+    }
+
+    /**
      * Gets the parent EventBus, if any.
      */
     getParent(): EventBus | null {
@@ -85,7 +98,6 @@ export class EventBus {
         const subs = this.subscriptions.get(event.cls);
         if (!subs) return;
         subs.delete(subscriber);
-        // Prune empty per-event subscription maps to reduce retained memory.
         if (subs.size === 0) {
             this.subscriptions.delete(event.cls);
         }
@@ -133,8 +145,6 @@ export class EventBus {
     }
 
     unsubscribeAll(obj: Object) {
-        // Keep this O(number-of-event-types) but prune empty maps.
-        // (A reverse index would be faster but adds complexity & memory overhead.)
         for (const [eventCls, subs] of this.subscriptions) {
             if (subs.delete(obj)) {
                 if (subs.size === 0) {
@@ -145,19 +155,15 @@ export class EventBus {
     }
 
     protected dispatchLocal<T extends EventBase>(event: T, constructor?: Class<T>) {
-        // Use the concrete runtime class as the subscription key.
-        // (Currently does not dispatch to base-class listeners.)
         const subs = this.subscriptions.get((constructor ?? event.constructor) as Function);
         if (subs) {
             for (const [subscriber, {callback}] of subs) {
-                // Avoid array allocation from apply().
                 callback.call(subscriber, event);
             }
         }
     }
 
     private bubbleUp<T extends EventBase>(event: T): void {
-        // Already dispatched on this bus by the child that initiated bubbling.
         if (typeof event.getBubbleDirection === "function") {
             if (event.getBubbleDirection() & BubbleDirection.BUBBLE_UP) {
                 // Bubble up to parent if any
@@ -170,8 +176,6 @@ export class EventBus {
     }
 
     private bubbleDown<T extends EventBase>(event: T): void {
-        // Already dispatched on this bus by the parent that initiated bubbling.
-
         if (typeof event.getBubbleDirection === "function") {
             if (event.getBubbleDirection() & BubbleDirection.BUBBLE_DOWN) {
                 for (const childBus of this.children) {

@@ -33,6 +33,7 @@ export class StandardLanguageLayer implements ILanguageLayer {
     private tokenHoverTimeouts: NodeJS.Timeout[] = [];
     private activeTokenHovers: TokenHoverAction[] = [];
     private activeHoverToken: Token | null = null;
+    private activeHoverContext: EditorBehaviorContext | null = null;
 
     constructor() {
         GlobalState.getMainEventBus().subscribe(this, MouseMovedEvent.SUBSCRIBER, e => this.onMouseMoved(e));
@@ -133,24 +134,27 @@ export class StandardLanguageLayer implements ILanguageLayer {
         this.language = language;
     }
 
+    dispose(): void {
+        GlobalState.getMainEventBus().unsubscribeAll(this);
+
+        this.clearTokenHoverTimeouts();
+        if (this.activeHoverContext) this.cleanupTokenHovers(this.activeHoverContext, null);
+        this.activeHoverContext = null;
+    }
+
     private onMouseMoved(event: MouseMovedEvent) {
         const editor = event.getEditor();
         const ctx = new EditorBehaviorContext(editor, editor.getPrimaryCaret());
 
-        // CLEANUP START
-        for (const timeout of this.tokenHoverTimeouts) {
-            clearTimeout(timeout);
-        }
-        this.tokenHoverTimeouts = [];
+        this.clearTokenHoverTimeouts();
 
-        // CLEANUP END
         const offset = editor.xyToExactOffset(event.getRelativeXY());
         if (!offset) return this.cleanupTokenHovers(ctx, null);
 
         const tokenAt = editor.getOpenedDocument().getTokenAt(offset);
         this.cleanupTokenHovers(ctx, tokenAt);
         if (!tokenAt) return;
-
+        this.activeHoverContext = ctx;
 
         const tokenHovers = LangRegistry.getInstance().getAllTokenHoverActions(this.language);
         const synDocument = SynDocumentManager.getSynDocument(editor.getOpenedDocument());
@@ -165,6 +169,13 @@ export class StandardLanguageLayer implements ILanguageLayer {
                 }, tokenHover.getDelay()));
             }
         }
+    }
+
+    private clearTokenHoverTimeouts() {
+        for (const timeout of this.tokenHoverTimeouts) {
+            clearTimeout(timeout);
+        }
+        this.tokenHoverTimeouts = [];
     }
 
     private cleanupTokenHovers(ctx: EditorBehaviorContext, tokenAt: Token | null) {

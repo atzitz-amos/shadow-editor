@@ -15,7 +15,7 @@ export abstract class LanguageCodeStyleDefinition {
     private static readonly codeStyleManagersByLanguage: Map<string, CodeStyleManager> = new Map<string, CodeStyleManager>();
 
     public static getCodeStyleManager(language: LanguageBase | null) {
-        return language ? this.codeStyleManagersByLanguage.get(language.getKey()) ?? null : null;
+        return LanguageBase.findInHierarchy(language, candidate => this.codeStyleManagersByLanguage.get(candidate.getKey()));
     }
 
     static getInstanceOfManager(manager: Class<CodeStyleManager>) {

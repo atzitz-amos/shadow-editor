@@ -1,6 +1,7 @@
 import {EventSubscriber} from "../../../core/events/EventSubscriber";
-import {Editor} from "../../Editor";
-import {EditorEventBase} from "../../../core/events/EditorEventBase";
+import {VisibleEditor} from "../../VisibleEditor";
+import {EventBase} from "../../../core/events/EventBase";
+import { BubbleDirection } from "../../../core/events/BubbleDirection";
 
 /**
  * Fired when the editor is first attached to an html component
@@ -9,11 +10,18 @@ import {EditorEventBase} from "../../../core/events/EditorEventBase";
  * @date 10/22/2025
  * @since 1.0.0
  */
-export class EditorAttachedEvent extends EditorEventBase {
+export class EditorAttachedEvent implements EventBase {
     public static readonly SUBSCRIBER = EventSubscriber.create(this);
 
-    constructor(editor: Editor, private root: HTMLElement) {
-        super(editor);
+    constructor(private editor: VisibleEditor, private root: HTMLElement) {
+    }
+
+    getBubbleDirection(): BubbleDirection {
+        return BubbleDirection.BUBBLE_BOTH;
+    }
+
+    getEditor(): VisibleEditor {
+        return this.editor;
     }
 
     getRoot(): HTMLElement {

@@ -36,8 +36,6 @@ export default class JsKeywordProvider extends CodeCompletionProvider {
 
         let completions: CodeCompletionItem[] = [];
 
-        console.log(parent);
-
         if (!parent || parent instanceof JsExprStatement || parent instanceof JsCodeBlock) {
             completions = completions.concat(this.completeStatementStart(node, placeholder, text));
             completions = completions.concat(this.completeExpression(node, placeholder, text));

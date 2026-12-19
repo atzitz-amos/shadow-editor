@@ -17,7 +17,7 @@ export class InspectionsRegistry {
     }
 
     public static getAllForLanguage(language: LanguageBase) {
-        return InspectionsRegistry.getAll().filter(x => x.getApplicableLanguages().includes(language));
+        return InspectionsRegistry.getAll().filter(x => LanguageBase.isApplicable(x.getApplicableLanguages(), language));
     }
 
     public static getForPlugin(pluginId: string) {

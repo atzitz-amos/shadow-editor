@@ -4,6 +4,7 @@ import {HTMLView} from "../../view/HTMLView";
 import {Editor} from "../../../../Editor";
 import {TextAttributeKey} from "../../../highlighter/style/TextAttributeKey";
 import {HighlightTextEffects} from "../../../highlighter/effects/HighlightTextEffects";
+import {VisibleEditor} from "../../../../VisibleEditor";
 
 /**
  * A wrapper around an HTMLSpanView that represents an overlay in the editor.
@@ -14,13 +15,13 @@ import {HighlightTextEffects} from "../../../highlighter/effects/HighlightTextEf
  * @since 1.0.0
  */
 export class Overlay {
-    private readonly editor: Editor;
+    private readonly editor: VisibleEditor;
 
     constructor(private view: HTMLView, private range: TextRange) {
         this.editor = view.getEditor();
     }
 
-    public getEditor(): Editor {
+    public getEditor(): VisibleEditor {
         return this.editor;
     }
 

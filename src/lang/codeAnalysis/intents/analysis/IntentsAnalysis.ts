@@ -1,35 +1,12 @@
-import {IntentBase} from "../IntentBase";
 import {SynNode} from "../../../syntax/api/SynNode";
 import {IntentsRegistry} from "./IntentsRegistry";
 import {Editor} from "../../../../editor/Editor";
 import {SynDocumentManager} from "../../../syntax/manager/SynDocumentManager";
 import {SynModTree} from "../../../codeGen/modification/SynModTree";
-import {Icon} from "../../../../core/ui/icons/Icon";
 import {UndoStack} from "../../../../editor/core/undo/UndoStack";
 import {Logger} from "../../../../core/logging/Logger";
 import {Caret} from "../../../../editor/core/caret/Caret";
-import {ContextActionBase} from "../../../../editor/ui/popups/context/provider/ContextActionBase";
-
-export class ApplicableIntent implements ContextActionBase {
-    constructor(public readonly intent: IntentBase, public readonly node: SynNode) {
-    }
-
-    async onSelected(editor: Editor): Promise<void> {
-        await IntentsAnalysis.executeIntent(editor, this);
-    }
-
-    getDisplayPriority(): number {
-        return this.intent.getDisplayPriority();
-    }
-
-    getIcon(): Icon | null {
-        return this.intent.getIcon();
-    }
-
-    getDescription(): string {
-        return this.intent.getDescription();
-    }
-}
+import {ApplicableIntent} from "./ApplicableIntent";
 
 /**
  *

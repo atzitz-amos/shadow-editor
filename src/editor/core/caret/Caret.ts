@@ -1,10 +1,10 @@
-import {Editor} from "../../Editor";
 import {SelectionModel} from "./Selection";
 import {LogicalPosition} from "../coordinate/LogicalPosition";
 import {VisualPosition} from "../coordinate/VisualPosition";
 import {CaretMovedEvent} from "./events/CaretMovedEvent";
 import {CaretRemovedEvent} from "./events/CaretRemovedEvent";
 import {CaretAddedEvent} from "./events/CaretAddedEvent";
+import {VisibleEditor} from "../../VisibleEditor";
 
 export enum CaretMovementFlags {
     NONE = 0,
@@ -21,7 +21,7 @@ export class Caret {
 
     id: number;
 
-    editor: Editor;
+    editor: VisibleEditor;
     caretModel: CaretModel;
 
     isPrimary: boolean;
@@ -169,10 +169,10 @@ export class Caret {
 
 
 export class CaretModel {
-    editor: Editor;
+    editor: VisibleEditor;
     carets: Caret[] = [];
 
-    constructor(editor: Editor, initialPos: LogicalPosition) {
+    constructor(editor: VisibleEditor, initialPos: LogicalPosition) {
         this.editor = editor;
         this.carets.push(new Caret(this, initialPos, true));
     }

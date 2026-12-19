@@ -1,7 +1,7 @@
 import {EditorInlinePopup} from "../EditorInlinePopup";
-import {Editor} from "../../../Editor";
 import {CloseOn} from "../../../../core/ui/api/Closeable";
 import {UIComponent} from "../../../../core/ui/engine/components/UIComponent";
+import {VisibleEditor} from "../../../VisibleEditor";
 
 
 /**
@@ -11,7 +11,7 @@ import {UIComponent} from "../../../../core/ui/engine/components/UIComponent";
  * @since 1.0.0
  */
 export class SimpleTooltipPopup extends EditorInlinePopup {
-    public constructor(editor: Editor, private message: string) {
+    public constructor(editor: VisibleEditor, private message: string) {
         super(editor, "simple-tooltip-popup", CloseOn.DEFAULT);
     }
 

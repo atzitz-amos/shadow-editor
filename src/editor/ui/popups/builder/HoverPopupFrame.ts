@@ -1,7 +1,8 @@
 import {PopupBuilder} from "./PopupBuilder";
 import {Overlay} from "../../inline/widget/overlay/Overlay";
 import {Editor} from "../../../Editor";
-import {EditorInlinePopupFrame} from "./EditorInlinePopupFrame";
+import {EditorInlinePopupFrame, PopupAnchor} from "./EditorInlinePopupFrame";
+import {VisibleEditor} from "../../../VisibleEditor";
 
 /**
  * Popup shown while hovering an {@link Overlay}, hidden again when the mouse leaves both the
@@ -46,18 +47,16 @@ export class HoverPopupFrame extends EditorInlinePopupFrame {
         return this;
     }
 
-    protected getEditor(): Editor {
+    protected getEditor(): VisibleEditor {
         return this.overlay!.getEditor();
     }
 
-    protected computeAnchor(layerBounds: DOMRect): { x: number; top: number; bottom: number } {
+    protected computeAnchor(layerBounds: DOMRect): PopupAnchor {
         const overlay = this.overlay!;
         const event = this.lastHoverEvent!;
         const overlayElement = overlay.getUnderlyingView().getElementsAt(event.x, event.y)[0];
         const overlayBounds = overlayElement?.getBoundingClientRect() ?? overlay.getUnderlyingView().getBBox();
 
-        // Mouse events and getBoundingClientRect() are in client (viewport) coordinates; convert
-        // into the popup layer's own local coordinate space.
         return {
             x: event.x - layerBounds.left,
             top: overlayBounds.top - layerBounds.top,

@@ -14,7 +14,7 @@ export abstract class LanguageSpecificAction extends AbstractAction {
     abstract doRun(ctx: KeybindContext): void | Promise<void>;
 
     async run(ctx: KeybindContext): Promise<void> {
-        if (!this.getApplicableLanguages().includes(ctx.requireEditor().getCurrentLanguage()!)) {
+        if (!LanguageBase.isApplicable(this.getApplicableLanguages(), ctx.requireEditor().getCurrentLanguage())) {
             ctx.abort();
         } else {
             const result = this.doRun(ctx);

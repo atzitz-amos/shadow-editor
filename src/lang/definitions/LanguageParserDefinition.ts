@@ -14,6 +14,10 @@ export abstract class LanguageParserDefinition {
     private static readonly parserDefinitionEP = new ExtensionPoint("lang/definitions", LanguageParserDefinition);
 
     public static getParserDefinition(language: LanguageBase) {
+        return LanguageBase.findInHierarchy(language, candidate => this.getOwnParserDefinition(candidate));
+    }
+
+    private static getOwnParserDefinition(language: LanguageBase) {
         let def: LanguageParserDefinition | null = null;
         for (const parserDef of this.parserDefinitionEP.getAll()) {
             if (parserDef.getLanguage() === language && (!def || def.getPriority() < parserDef.getPriority())) {

@@ -38,8 +38,7 @@ export class EditorKeysHelper {
         for (const [flag, closeables] of EditorKeysHelper.registry) {
             if (closeOn & flag) {
                 for (const closeable of [...closeables]) {
-                    closeables.delete(closeable);
-                    closeable.close();
+                    if (closeables.delete(closeable)) closeable.close();
                 }
             }
         }

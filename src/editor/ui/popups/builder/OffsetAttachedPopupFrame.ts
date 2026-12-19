@@ -1,6 +1,6 @@
 import {PopupBuilder} from "./PopupBuilder";
 import {Editor} from "../../../Editor";
-import {EditorInlinePopupFrame} from "./EditorInlinePopupFrame";
+import {EditorInlinePopupFrame, PopupAnchor} from "./EditorInlinePopupFrame";
 
 /**
  * Popup anchored to a specific offset in the editor. It has no hover
@@ -69,7 +69,7 @@ export class OffsetAttachedPopupFrame extends EditorInlinePopupFrame {
         this.closedCallback?.();
     }
 
-    protected computeAnchor(): { x: number; top: number; bottom: number } {
+    protected computeAnchor(): PopupAnchor {
         // Already expressed in the popup layer's own local coordinate space, so there's no
         // layerBounds-based conversion needed here (unlike HoverPopup).
         const {x, y} = this.editor.getCoordinateMapper().offsetToXY(this.offset!);

@@ -67,5 +67,22 @@ export abstract class SynScope implements IndexFile {
         return results;
     }
 
+    getAllDeclarations(scope: ResolveScope): Map<string, SynNamedElement> {
+        let results: Map<string, SynNamedElement> = new Map(this.declarations);
+
+        for (const parent of this.parents) {
+            if (parent.acceptChildrenResolveRequest(scope)) {
+                const parentDeclarations = parent.getAllDeclarations(scope);
+                for (const [name, declaration] of parentDeclarations.entries()) {
+                    if (!results.has(name)) {
+                        results.set(name, declaration);
+                    }
+                }
+            }
+        }
+
+        return results;
+    }
+
     abstract getScopeType(): SynScopeType;
 }

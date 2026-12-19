@@ -6,15 +6,20 @@ import {IdeList} from "./IdeList";
 import {IdeIconListItem} from "./IdeIconListItem";
 
 /**
- * An {@link IdeList} of {@link Describable}s, each shown as an {@link IdeIconListItem} and sorted by description.
+ * An {@link IdeList} of {@link Describable}s, each shown as an {@link IdeIconListItem} and sorted by description,
+ * unless given another order: see {@link setSortFunction}.
  *
  * @author Atzitz Amos
  * @date 9/12/2026
  * @since 1.0.0
  */
 export class IdeSearchableList<T extends Describable> extends IdeList<T, IdeIconListItem<T>> {
-    constructor(parent: HTMLElement, elements: T[]) {
-        super(parent, IdeSearchableList.sorted(elements), element => new IdeIconListItem(element), "ide-searchable-list");
+    private sortFunction: ((a: T, b: T) => number) | null = null;
+
+    constructor(parent: HTMLElement,
+                elements: T[],
+                toComponent: (element: T) => IdeIconListItem<T> = element => new IdeIconListItem(element)) {
+        super(parent, IdeSearchableList.sorted(elements), toComponent, "ide-searchable-list");
     }
 
     private static sorted<T extends Describable>(elements: T[]): T[] {
@@ -22,11 +27,13 @@ export class IdeSearchableList<T extends Describable> extends IdeList<T, IdeIcon
     }
 
     setSortFunction(sortFunction: (a: T, b: T) => number): void {
-        this.setElements(this.getElements().sort(sortFunction));
+        this.sortFunction = sortFunction;
+        this.setElements(this.getElements());
     }
 
     setElements(elements: T[]): void {
-        super.setElements(IdeSearchableList.sorted(elements));
+        const sorted = IdeSearchableList.sorted(elements);
+        super.setElements(this.sortFunction ? sorted.sort(this.sortFunction) : sorted);
     }
 }
 

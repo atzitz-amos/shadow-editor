@@ -2,6 +2,7 @@ import {Document} from "../Document";
 import {Caret, CaretMovementFlags} from "../../caret/Caret";
 import {TrackedRange} from "../../../../core/text/range/TrackedRange";
 import {UndoStack} from "../../undo/UndoStack";
+import {EditorImpl} from "../../../impl/EditorImpl";
 
 /**
  *
@@ -11,6 +12,8 @@ import {UndoStack} from "../../undo/UndoStack";
  */
 export class DocumentModificationUtils {
     public static modifyWithCaret(document: Document, caret: Caret, undoStackFrame: string | null, callback: () => void, isTransparent: boolean = false) {
+        if (!(caret.editor instanceof EditorImpl)) throw new Error("Cannot modify arbitrary editor type: " + caret.editor.constructor.name);
+
         if (undoStackFrame) {
             UndoStack.undoableAction(caret.editor, undoStackFrame, () => this.doModifyWithCaret(document, caret, callback), isTransparent);
         } else {

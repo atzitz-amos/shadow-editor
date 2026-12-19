@@ -1,5 +1,5 @@
 import {EventSubscriber} from "../../../../core/events/EventSubscriber";
-import {EditorEventBase} from "../../../../core/events/EditorEventBase";
+import {EditorEventBase, VisibleEditorEventBase} from "../../../../core/events/EditorEventBase";
 import {Caret} from "../Caret";
 import {LogicalPosition} from "../../coordinate/LogicalPosition";
 
@@ -10,7 +10,7 @@ import {LogicalPosition} from "../../coordinate/LogicalPosition";
  * @date 10/22/2025
  * @since 1.0.0
  */
-export class CaretMovedEvent extends EditorEventBase {
+export class CaretMovedEvent extends VisibleEditorEventBase {
     public static readonly SUBSCRIBER = EventSubscriber.create(this);
 
     constructor(private caret: Caret, private oldPos: LogicalPosition, private newPos: LogicalPosition, private readonly flags: number) {

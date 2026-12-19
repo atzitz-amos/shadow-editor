@@ -1,6 +1,6 @@
 import {EventSubscriber} from "../../../core/events/EventSubscriber";
-import {EditorEventBase} from "../../../core/events/EditorEventBase";
-import {Editor} from "../../Editor";
+import {VisibleEditorEventBase} from "../../../core/events/EditorEventBase";
+import {VisibleEditor} from "../../VisibleEditor";
 
 /**
  * Fired every time the scroll position of an editor's view changes, including on each frame of an animated scroll
@@ -9,10 +9,10 @@ import {Editor} from "../../Editor";
  * @date 11/14/2026
  * @since 1.0.0
  */
-export class EditorScrolledEvent extends EditorEventBase {
+export class EditorScrolledEvent extends VisibleEditorEventBase {
     public static readonly SUBSCRIBER = EventSubscriber.create(this);
 
-    constructor(editor: Editor, private readonly scrollX: number, private readonly scrollY: number) {
+    constructor(editor: VisibleEditor, private readonly scrollX: number, private readonly scrollY: number) {
         super(editor);
     }
 

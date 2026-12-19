@@ -131,7 +131,6 @@ export class IdeList<T, I extends UIComponent = UIComponent> extends UIComponent
             element.appendChild(this.emptyPlaceholder);
         } else {
             this.emptyPlaceholder.remove();
-            // Appending an element that is already there moves it: this puts the items in order
             for (const item of this.items) element.appendChild(item.getUnderlyingElement());
         }
 
@@ -140,7 +139,6 @@ export class IdeList<T, I extends UIComponent = UIComponent> extends UIComponent
     }
 
     private replaceElements(elements: T[]): void {
-        // The components of the elements that stay are reused. An element listed twice gets two components.
         const reusable = new Map<T, I[]>();
         this.elements.forEach((element, index) => {
             const components = reusable.get(element);

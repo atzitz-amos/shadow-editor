@@ -4,7 +4,6 @@ import {GlobalState} from "../../../../core/global/GlobalState";
 import {Scheduler} from "../../../../core/scheduler/Scheduler";
 import {SearchProcessor, SearchResult} from "../../../../core/search/SearchProcessor";
 import {FindResultsListComponent} from "./FindResultsListComponent";
-import {LightEditor} from "../../../../editor/light/LightEditor";
 import {DocumentView} from "../../../../editor/core/document/view/DocumentView";
 import {EditorDocumentManager} from "../../../../editor/core/document/EditorDocumentManager";
 import {EditorHighlighterUtils} from "../../../../editor/ui/highlighter/overlay/EditorHighlighterUtils";
@@ -14,6 +13,8 @@ import {TextRange} from "../../../../core/text/range/TextRange";
 import {LogicalPosition} from "../../../../editor/core/coordinate/LogicalPosition";
 import {URINavigationManager} from "../../../../core/navigation/URINavigationManager";
 import {CaretMovementFlags} from "../../../../editor/core/caret/Caret";
+import {Editor} from "../../../../editor/Editor";
+import {EditorImpl} from "../../../../editor/impl/EditorImpl";
 
 const MAX_PREVIEW_HIGHLIGHTS = 1000;
 
@@ -29,7 +30,7 @@ export class IdeFindDialog extends AbstractDialog {
     private searchId: number = 0;
 
     private readonly resultsList: FindResultsListComponent;
-    private lightEditor: LightEditor | undefined;
+    private editor: EditorImpl | undefined;
     private lastFileId: string | undefined = undefined;
 
     constructor() {
@@ -69,7 +70,9 @@ export class IdeFindDialog extends AbstractDialog {
 
         const editorContainer = HTMLUtils.createDiv("find-search-light-editor", this.root);
         editorContainer.style.display = "none";
-        this.lightEditor = undefined;
+        this.editor = undefined;
+
+        this.onClose(() => this.disposeEditor());
     }
 
     protected getPopupElement(): HTMLElement {
@@ -120,37 +123,44 @@ export class IdeFindDialog extends AbstractDialog {
             (this.root.querySelector(".find-search-light-editor") as HTMLElement).style.display = "none";
         } else {
             const container = this.root.querySelector(".find-search-light-editor") as HTMLElement;
-            if (!this.lightEditor || this.lastFileId !== result.file.getId()) {
+            if (!this.editor || this.lastFileId !== result.file.getId()) {
                 const document = EditorDocumentManager.getDocumentForFile(result.file);
                 const view = new DocumentView(EditorDocumentManager.getDocumentId(document), 0, 0, document.getLineData(result.lineNo - 1).getStart() + result.appears[0].start);
 
-                if (!this.lightEditor) {
-                    this.lightEditor = new LightEditor(view);
-                    this.lightEditor.attach(container);
-                    Scheduler.defer(() => this.lightEditor!.setWidthHeight(container.clientWidth, container.clientHeight))
+                if (!this.editor) {
+                    this.editor = new EditorImpl(view);
+                    this.editor.attach(container);
+                    Scheduler.defer(() => this.editor?.setWidthHeight(container.clientWidth, container.clientHeight))
                 } else {
-                    this.lightEditor.changeDocument(view);
+                    this.editor.changeDocument(view);
                 }
 
-                // One overlay widget per match, passed as spread arguments: bound it so common queries can't stall or overflow the stack
                 const logicalPositions = (byFile.get(result.file.getId()) || []).slice(0, MAX_PREVIEW_HIGHLIGHTS);
                 EditorHighlighterUtils.highlight(
-                    this.lightEditor,
+                    this.editor,
                     "find-search-highlight",
                     TextAttributeKey.of(new TextBackground("#20486a80")),
                     null,
                     ...logicalPositions.map(x => {
-                        const offset = this.lightEditor!.logicalToOffset(x);
+                        const offset = this.editor!.logicalToOffset(x);
                         return new TextRange(offset, offset + result.query.length)
                     }))
                 container.style.display = "block";
                 this.lastFileId = result.file.getId();
             } else {
-                this.lightEditor.getPrimaryCaret().moveToLogical(new LogicalPosition(result.appears[0].start, result.lineNo - 1), CaretMovementFlags.IGNORE_SELECTION);
+                this.editor.getPrimaryCaret().moveToLogical(new LogicalPosition(result.appears[0].start, result.lineNo - 1), CaretMovementFlags.IGNORE_SELECTION);
             }
 
-            setTimeout(() => this.lightEditor?.getView().ensureCaretVisible(3), 0);
+            setTimeout(() => this.editor?.getView().ensureCaretVisible(3), 0);
         }
+    }
+
+    private disposeEditor() {
+        this.searchId++;
+        this.lastFileId = undefined;
+
+        this.editor?.dispose();
+        this.editor = undefined;
     }
 
     private onConfirmed(result: SearchResult) {

@@ -74,6 +74,7 @@ export class ViewPainter {
 
     repaintOverlays() {
         const document = this.view.getEditor().getOpenedDocument();
+        const lineWindow = this.view.getEditor().getLineWindow();
         const overlays = this.widgetsManager.getAllOverlays();
 
         for (const overlay of overlays) {
@@ -88,12 +89,13 @@ export class ViewPainter {
             const initialStart = start;
 
             if (range.start == range.end) {
+                let line = document.getLineAt(range.start);
+                if (!line || !lineWindow.contains(line.getLineNumber())) continue;
+
                 // virtual overlay, render it as a single char wide element
                 let element = this.paintVirtualOverlay(overlay, range.start, elementStart);
                 overlay.internalInit(this.view.getEditor(), [element]);
 
-                let line = document.getLineAt(range.start);
-                if (!line) continue;
                 this.layers.getOverlayLayer().addOverlayOnLine(line.getLineNumber() - this.view.getScroll().scrollYLines + 1, element);
             } else if (range.end <= document.getTotalDocumentLength()) {
                 while (start < range.end) {
@@ -101,6 +103,12 @@ export class ViewPainter {
 
                     let line = document.getLineAt(start);
                     if (!line) break;
+
+                    if (!lineWindow.contains(line.getLineNumber())) {
+                        start = end + 1;
+                        elementStart = 0;
+                        continue;
+                    }
 
                     const isFirstLine = (start === initialStart);
                     const isLastLine = (range.end <= end);

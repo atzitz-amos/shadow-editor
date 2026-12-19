@@ -1,5 +1,6 @@
 import {XYPoint} from "../../../../core/coordinate/XYPoint";
 import {Editor} from "../../../../Editor";
+import {VisibleEditor} from "../../../../VisibleEditor";
 
 /**
  * Represents an event related to the overlay component in the editor's UI.
@@ -9,11 +10,11 @@ import {Editor} from "../../../../Editor";
  * @since 1.0.0
  */
 export class OverlayEvent {
-    constructor(private editor: Editor, private event: MouseEvent) {
+    constructor(private editor: VisibleEditor, private event: MouseEvent) {
 
     }
 
-    getEditor(): Editor {
+    getEditor(): VisibleEditor {
         return this.editor;
     }
 

@@ -2,13 +2,14 @@ import {Editor} from "../../../Editor";
 import {Component} from "../../../core/components/Component";
 import {TextAttributeKey} from "../../highlighter/style/TextAttributeKey";
 import {HighlightTextEffects} from "../../highlighter/effects/HighlightTextEffects";
+import {VisibleEditor} from "../../../VisibleEditor";
 
 /**
  * A proxy between an {@link Component} and it's associated {@link HTMLElement}
  *
  * Enables to query and modify simultaneously all associated {@link HTMLElement}*/
 export interface HTMLView {
-    getEditor(): Editor;
+    getEditor(): VisibleEditor;
 
     getAssociatedElements(): HTMLElement[];
 

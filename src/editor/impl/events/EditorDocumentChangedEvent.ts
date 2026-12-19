@@ -3,6 +3,9 @@ import {Editor} from "../../Editor";
 import {DocumentView} from "../../core/document/view/DocumentView";
 import {Document} from "../../core/document/Document";
 import {EventSubscriber} from "../../../core/events/EventSubscriber";
+import {EventBase} from "../../../core/events/EventBase";
+import { BubbleDirection } from "../../../core/events/BubbleDirection";
+import {VisibleEditor} from "../../VisibleEditor";
 
 /**
  *
@@ -10,11 +13,18 @@ import {EventSubscriber} from "../../../core/events/EventSubscriber";
  * @date 8/30/2026
  * @since 1.0.0
  */
-export class EditorDocumentChangedEvent extends EditorEventBase {
+export class EditorDocumentChangedEvent implements EventBase {
     public static readonly SUBSCRIBER = EventSubscriber.create(this);
 
-    constructor(editor: Editor, private readonly oldDocument: Document, private readonly newDocument: DocumentView) {
-        super(editor);
+    constructor(private editor: VisibleEditor, private readonly oldDocument: Document, private readonly newDocument: DocumentView) {
+    }
+
+    getBubbleDirection(): BubbleDirection {
+        return BubbleDirection.BUBBLE_BOTH;
+    }
+
+    getEditor(): VisibleEditor {
+        return this.editor;
     }
 
     getOldDocument(): Document {

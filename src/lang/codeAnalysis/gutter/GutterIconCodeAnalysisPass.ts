@@ -3,6 +3,7 @@ import {SynNodeVisitor} from "../../syntax/visitors/SynNodeVisitor";
 import {CodeAnalysisPass} from "../analysis/api/CodeAnalysisPass";
 import {GutterIconProviderBase} from "./GutterIconProviderBase";
 import {SynDocument} from "../../syntax/api/document/SynDocument";
+import {LanguageBase} from "../../LanguageBase";
 import {GutterIconHolder} from "./holder/GutterIconHolder";
 
 /**
@@ -20,7 +21,7 @@ export class GutterIconCodeAnalysisPass implements CodeAnalysisPass<GutterIconHo
 
     collectVisitors(): SynNodeVisitor[] {
         return this.providers
-            .filter(x => x.getApplicableLanguages().includes(this.document.getLanguage()))
+            .filter(x => LanguageBase.isApplicable(x.getApplicableLanguages(), this.document.getLanguage()))
             .map(x => x.buildVisitor(this.holder));
     }
 

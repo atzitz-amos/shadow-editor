@@ -1,5 +1,3 @@
-import {RISCVDataFlowPrologueAnnotation} from "./RISCVDataFlowPrologueAnnotation";
-
 /**
  *
  * @author Atzitz Amos
@@ -7,5 +5,5 @@ import {RISCVDataFlowPrologueAnnotation} from "./RISCVDataFlowPrologueAnnotation
  * @since 1.0.0
  */
 export class RISCVDataFlowAnnotations {
-    public static readonly PROLOGUE = new RISCVDataFlowPrologueAnnotation();
+
 }

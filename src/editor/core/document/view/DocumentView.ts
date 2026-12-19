@@ -1,5 +1,6 @@
 import {Serializable, SerializableType} from "../../../../core/persistence/serializable/Serializable";
 import {EditorDocumentManager} from "../EditorDocumentManager";
+import {LineWindow} from "../../coordinate/LineWindow";
 
 /**
  *
@@ -36,6 +37,11 @@ export class DocumentView implements Serializable {
 
     getDocument() {
         return EditorDocumentManager.getDocumentById(this.documentId)!;
+    }
+
+    /** The lines that can be seen through this view. The scroll is relative to the first one */
+    getLineWindow(): LineWindow {
+        return LineWindow.ofDocument(this.getDocument());
     }
 
     getScrollX(): number {

@@ -1,10 +1,10 @@
 import {UIComponent} from "../../../../core/ui/engine/components/UIComponent";
 import {EditorInlinePopup} from "../EditorInlinePopup";
-import {Editor} from "../../../Editor";
 import {CloseOn} from "../../../../core/ui/api/Closeable";
 import {CodeCompletionItem} from "../../../../lang/codeCompletion/item/CodeCompletionItem";
 import {IdeList} from "../../../../core/ui/lib/lists/IdeList";
 import {AutocompletePopupLine} from "./AutocompletePopupLine";
+import {VisibleEditor} from "../../../VisibleEditor";
 
 /**
  *
@@ -14,7 +14,7 @@ import {AutocompletePopupLine} from "./AutocompletePopupLine";
  */
 export class AutocompletePopup extends EditorInlinePopup {
 
-    constructor(editor: Editor, private elements: CodeCompletionItem[], private readonly acceptCallback: null | ((item: CodeCompletionItem | null) => void) = null) {
+    constructor(editor: VisibleEditor, private elements: CodeCompletionItem[], private readonly acceptCallback: null | ((item: CodeCompletionItem | null) => void) = null) {
         super(editor, "autocomplete-popup", CloseOn.ESCAPE);
     }
 

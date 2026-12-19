@@ -28,4 +28,9 @@ export class EditorScrollBar {
         this.hScrollBar.update();
         this.vScrollBar.update();
     }
+
+    public destroy(): void {
+        this.hScrollBar.onDestroy(this.view.getEditor());
+        this.vScrollBar.onDestroy(this.view.getEditor());
+    }
 }

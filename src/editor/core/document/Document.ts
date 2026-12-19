@@ -178,10 +178,6 @@ export class Document {
         return this.lines[lineno].getLineLength();
     }
 
-    public getMaxLengthLine() {
-        return this.lines.reduce((maxLine, line) => line.getLineLength() > maxLine.getLineLength() ? line : maxLine, this.lines[0]).getLineLength();
-    }
-
     public getLineCount(): number {
         return this.lines.length;
     }

@@ -1,9 +1,9 @@
 import {Caret} from "./Caret";
 import {ModifierKeyHolder} from "../../../core/keybinds/Keybind";
-import {Editor} from "../../Editor";
 import {LogicalPosition} from "../coordinate/LogicalPosition";
 import {TextRange} from "../../../core/text/range/TextRange";
 import {TrackedRange} from "../../../core/text/range/TrackedRange";
+import {VisibleEditor} from "../../VisibleEditor";
 
 
 export enum SelectionDirection {
@@ -13,7 +13,7 @@ export enum SelectionDirection {
 }
 
 export class SelectionModel {
-    editor: Editor;
+    editor: VisibleEditor;
     caret: Caret;
 
     isSelectionActive: boolean;

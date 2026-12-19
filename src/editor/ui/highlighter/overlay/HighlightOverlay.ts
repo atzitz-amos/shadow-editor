@@ -1,10 +1,10 @@
 import {TrackedRange} from "../../../../core/text/range/TrackedRange";
-import {Editor} from "../../../Editor";
 import {Overlay} from "../../inline/widget/overlay/Overlay";
 import {OverlayWidget} from "../../inline/widget/overlay/OverlayWidget";
 import {TextAttributeKey} from "../style/TextAttributeKey";
 import {TextRange} from "../../../../core/text/range/TextRange";
 import {HighlightTextEffects} from "../effects/HighlightTextEffects";
+import {VisibleEditor} from "../../../VisibleEditor";
 
 /**
  *
@@ -39,7 +39,7 @@ export class HighlightOverlay extends OverlayWidget {
         return ["editor-inline-highlight"];
     }
 
-    destroy(editor: Editor): void {
+    destroy(editor: VisibleEditor): void {
         this.range.invalidate();
     }
 

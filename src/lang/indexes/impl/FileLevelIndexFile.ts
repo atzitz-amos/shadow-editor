@@ -3,6 +3,7 @@ import {ResolveScope} from "../resolve/ResolveScope";
 import {ResolvedReference} from "../resolve/result/ResolvedReference";
 import {SynFile} from "../../syntax/api/filesystem/SynFile";
 import {Serializable, SerializableType} from "../../../core/persistence/serializable/Serializable";
+import {SynNamedElement} from "../../syntax/impl/reference/SynNamedElement";
 
 /**
  *
@@ -30,6 +31,10 @@ export class FileLevelIndexFile implements IndexFile, Serializable {
 
     getParents(): IndexFile[] {
         return [];
+    }
+
+    getAllDeclarations(scope: ResolveScope): Map<string, SynNamedElement> {
+        return new Map();
     }
 
     makeAvailable(file: IndexFile): void {

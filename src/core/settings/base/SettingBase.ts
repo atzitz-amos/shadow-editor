@@ -1,7 +1,7 @@
 import {SettingsManager} from "../SettingsManager";
 import {SettingCreatedEvent} from "../events/SettingCreatedEvent";
 import {SettingChangedEvent} from "../events/SettingChangedEvent";
-import {GlobalState} from "../../global/GlobalState";
+import {EventBus} from "../../events/EventBus";
 import {Serializable, SerializableType} from "../../persistence/serializable/Serializable";
 import {UnsafeFlagsService} from "../../persistence/flags/UnsafeFlagsService";
 import {UnsafeFlags} from "../../persistence/flags/UnsafeFlags";
@@ -23,7 +23,7 @@ export abstract class SettingBase<T extends SerializableType> implements Seriali
 
     constructor(private key: string) {
         SettingsManager.deferLoad(this);
-        GlobalState.getMainEventBus().syncPublish(new SettingCreatedEvent(this));
+        EventBus.getMainEventBus().syncPublish(new SettingCreatedEvent(this));
     }
 
     public serialize(): SerializableType {
@@ -80,7 +80,7 @@ export abstract class SettingBase<T extends SerializableType> implements Seriali
         }
         const oldValue = this.currentValue;
         this.currentValue = value;
-        GlobalState.getMainEventBus().asyncPublish(new SettingChangedEvent(this, oldValue, value));
+        EventBus.getMainEventBus().asyncPublish(new SettingChangedEvent(this, oldValue, value));
         UnsafeFlagsService.flag(UnsafeFlags.PERSISTENCE);
         return true;
     }

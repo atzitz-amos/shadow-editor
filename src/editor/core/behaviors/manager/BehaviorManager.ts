@@ -114,6 +114,10 @@ export class BehaviorManager {
         return this.modeStack[this.modeStack.length - 1];
     }
 
+    dispose(): void {
+        this.languageLayer.dispose();
+    }
+
     private tryInvoke(func: (b: IBehaviorProvider) => BehaviorHandlingMode) {
         if (this.modeStack.length !== 0) {
             const mode = this.modeStack[this.modeStack.length - 1];

@@ -4,6 +4,7 @@ import {HTMLViewUtils} from "./HTMLViewUtils";
 import {HTMLUtils} from "../../../../core/utils/HTMLUtils";
 import {TextAttributeKey} from "../../highlighter/style/TextAttributeKey";
 import {HighlightTextEffects} from "../../highlighter/effects/HighlightTextEffects";
+import {VisibleEditor} from "../../../VisibleEditor";
 
 /**
  * Represents multiple inline span HTML elements in the editor UI linked together as a single view.
@@ -15,7 +16,7 @@ import {HighlightTextEffects} from "../../highlighter/effects/HighlightTextEffec
 export class HTMLSpanView implements HTMLView {
     private readonly stylesheet: CSSStyleDeclaration;
 
-    constructor(private editor: Editor, private elements: HTMLElement[]) {
+    constructor(private editor: VisibleEditor, private elements: HTMLElement[]) {
         this.stylesheet = HTMLViewUtils.createStyleProxy(elements);
     }
 
@@ -110,7 +111,7 @@ export class HTMLSpanView implements HTMLView {
         return this.elements;
     }
 
-    getEditor(): Editor {
+    getEditor(): VisibleEditor {
         return this.editor;
     }
 
